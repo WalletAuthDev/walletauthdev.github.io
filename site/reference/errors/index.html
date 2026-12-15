@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Errors and recovery · WalletAuth</title>
+  <meta name="description" content="Use bounded recovery for trust, compatibility, permission and uncertain outcome failures.">
+  <link rel="canonical" href="https://walletauth.dev/reference/errors/">
+  <link rel="alternate" type="text/markdown" href="https://walletauth.dev/reference/errors/index.md">
+  <link rel="stylesheet" href="/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="frame header-inner">
+      <a class="brand" href="/">WalletAuth</a>
+      <nav aria-label="Primary">
+        <a href="/tasks/">Tasks</a>
+        <a href="/capabilities/">Capabilities</a>
+        <a href="/reference/">Reference</a>
+        <a href="/trust/">Trust</a>
+        <a href="/learn/">Learn</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="content">
+    <article>
+      <h1>Errors and recovery</h1>
+      <div class="knowledge"><p>Stop credential-bearing work when the release checksum, issuer binding, or installed Skill version fails verification. Inspect the exact version and existing state before retrying.</p>
+<p>If a scope is unavailable or credentials are revoked, obtain authorization through the supported issuer flow. If registration is indeterminate, retain the same request ID and consult the Skill&rsquo;s reconciliation guidance. <a href="/reference/skill/">Official Skill</a> · <a href="/trust/permissions/">Permissions</a></p>
+</div>
+      
+    </article>
+  </main>
+  <footer class="frame"><a href="/reference/errors/index.md">Page Markdown</a><a href="/llms.txt">Agent discovery index</a><a href="https://github.com/WalletAuthDev/walletauth">Source on GitHub</a></footer>
+</body>
+</html>

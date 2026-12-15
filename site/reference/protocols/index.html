@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Protocols and issuer discovery · WalletAuth</title>
+  <meta name="description" content="Distinguish SIWE, OIDC, and the WalletAuth wallet-session extension.">
+  <link rel="canonical" href="https://walletauth.dev/reference/protocols/">
+  <link rel="alternate" type="text/markdown" href="https://walletauth.dev/reference/protocols/index.md">
+  <link rel="stylesheet" href="/site.css">
+  
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <div class="frame header-inner">
+      <a class="brand" href="/">WalletAuth</a>
+      <nav aria-label="Primary">
+        <a href="/tasks/">Tasks</a>
+        <a href="/capabilities/">Capabilities</a>
+        <a href="/reference/">Reference</a>
+        <a href="/trust/">Trust</a>
+        <a href="/learn/">Learn</a>
+      </nav>
+    </div>
+  </header>
+  <main class="frame" id="content">
+    <article>
+      <h1>Protocols and issuer discovery</h1>
+      <div class="knowledge"><p><strong>SIWE</strong> verifies control of an Ethereum wallet through a signed message with a nonce and trusted origin. It cannot establish whether a human or an agent controls that wallet or verify an email mailbox. <a href="https://eips.ethereum.org/EIPS/eip-4361">EIP-4361</a>.</p>
+<p><strong>OIDC</strong> clients use discovery published by their actual configured issuer. The issuer, protected resource and authorization server are service origins distinct from this publication site. <a href="https://openid.net/specs/openid-connect-discovery-1_0.html">OpenID Connect Discovery</a>.</p>
+<p>The <code>urn:walletgate:oauth:grant-type:wallet-session</code> grant is a WalletAuth extension for the supported profile. Consult your issuer configuration and applicable <a href="/capabilities/">capabilities</a>.</p>
+</div>
+      
+    </article>
+  </main>
+  <footer class="frame"><a href="/reference/protocols/index.md">Page Markdown</a><a href="/llms.txt">Agent discovery index</a><a href="https://github.com/WalletAuthDev/walletauth">Source on GitHub</a></footer>
+</body>
+</html>
