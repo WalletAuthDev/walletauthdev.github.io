@@ -7,6 +7,4 @@
 
 **OIDC** clients use discovery published by their actual configured issuer. The issuer, protected resource and authorization server are service origins distinct from this publication site. [OpenID Connect Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html).
 
-The `urn:walletgate:oauth:grant-type:wallet-session` grant is a WalletAuth extension for the supported profile. Consult your issuer configuration and applicable [capabilities](/capabilities/).
-
-
+The `urn:walletgate:oauth:grant-type:wallet-session` grant is a WalletAuth extension for the supported profile. Consult your issuer configuration and applicable [capabilities](https://walletauth.dev/capabilities/).

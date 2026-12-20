@@ -2,9 +2,25 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://walletauth.dev/reference/api/</loc>
+    <loc>https://walletauth.dev/get-started/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/get-started/skill/</loc>
   </url><url>
     <loc>https://walletauth.dev/capabilities/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/get-started/cli/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/get-started/application/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/tasks/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/reference/comparisons/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/reference/api/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/tasks/authenticate-agent/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/capabilities/authorization/</loc>
   </url><url>
     <loc>https://walletauth.dev/reference/errors/</loc>
   </url><url>
@@ -12,31 +28,45 @@
   </url><url>
     <loc>https://walletauth.dev/tasks/evaluate/</loc>
   </url><url>
+    <loc>https://walletauth.dev/tasks/integrate-wallet-login/</loc>
+  </url><url>
     <loc>https://walletauth.dev/learn/</loc>
   </url><url>
     <loc>https://walletauth.dev/trust/limitations/</loc>
   </url><url>
     <loc>https://walletauth.dev/tasks/manage/</loc>
   </url><url>
+    <loc>https://walletauth.dev/capabilities/application-management/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/reference/scopes/</loc>
+  </url><url>
     <loc>https://walletauth.dev/reference/skill/</loc>
   </url><url>
     <loc>https://walletauth.dev/trust/permissions/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/capabilities/agent-identity/</loc>
   </url><url>
     <loc>https://walletauth.dev/reference/protocols/</loc>
   </url><url>
     <loc>https://walletauth.dev/trust/provenance/</loc>
   </url><url>
+    <loc>https://walletauth.dev/tasks/register-application/</loc>
+  </url><url>
     <loc>https://walletauth.dev/trust/releases/</loc>
   </url><url>
-    <loc>https://walletauth.dev/trust/security/</loc>
+    <loc>https://walletauth.dev/reference/releases/</loc>
   </url><url>
-    <loc>https://walletauth.dev/tasks/</loc>
+    <loc>https://walletauth.dev/reference/security/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/trust/security/</loc>
   </url><url>
     <loc>https://walletauth.dev/reference/</loc>
   </url><url>
     <loc>https://walletauth.dev/reference/examples/</loc>
   </url><url>
     <loc>https://walletauth.dev/trust/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/capabilities/authentication/</loc>
   </url><url>
     <loc>https://walletauth.dev/reference/cli/</loc>
   </url><url>

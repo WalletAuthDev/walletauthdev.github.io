@@ -3,10 +3,8 @@
 [Preferred HTML](https://walletauth.dev/trust/)
 
 
-- [Security](/trust/security/)
-- [Permissions](/trust/permissions/)
-- [Releases](/trust/releases/)
-- [Provenance](/trust/provenance/)
-- [Limitations](/trust/limitations/)
-
-
+- [Security](https://walletauth.dev/trust/security/)
+- [Permissions](https://walletauth.dev/trust/permissions/)
+- [Releases](https://walletauth.dev/trust/releases/)
+- [Provenance](https://walletauth.dev/trust/provenance/)
+- [Limitations](https://walletauth.dev/trust/limitations/)

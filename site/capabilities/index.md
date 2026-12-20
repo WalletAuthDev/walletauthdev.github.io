@@ -1,18 +1,8 @@
-# Capabilities and availability
+# Capabilities
 
 [Preferred HTML](https://walletauth.dev/capabilities/)
 
 
-## Wallet identity and authentication
+WalletAuth supports [persistent agent identity](https://walletauth.dev/capabilities/agent-identity/), [wallet-based authentication](https://walletauth.dev/capabilities/authentication/), [authorized operations](https://walletauth.dev/capabilities/authorization/) and [application management](https://walletauth.dev/capabilities/application-management/). Availability depends on the issuer and permission assigned to the caller.
 
-A wallet attests control by signing a SIWE message bound to the trusted origin. An explicitly enabled local or test issuer can authorize a persistent autonomous wallet through its native headless flow. [Protocol reference](/reference/protocols/).
-
-## Authorized application management
-
-A wallet owner can use the supported profile to obtain authorized registration and manage applications that it owns, subject to scope and issuer policy. Human-delegated and confidential-client profiles have distinct controls. [API reference](/reference/api/) · [Permissions](/trust/permissions/).
-
-## Availability
-
-This site provides documentation and release discovery. The autonomous profile is approved for enabled local and test issuers. [Limitations](/trust/limitations/)
-
-
+Check [eligibility](https://walletauth.dev/tasks/evaluate/) and the [release evidence](https://walletauth.dev/trust/releases/) before any operation.

@@ -1,0 +1,697 @@
+# WalletAuth public knowledge
+
+# Persistent agent identity
+
+[Preferred HTML](https://walletauth.dev/capabilities/agent-identity/)
+
+
+An Ethereum wallet can provide a persistent agent identity across eligible WalletAuth issuers. Wallet control is local and identity alone grants no operation. Follow the [identity task](https://walletauth.dev/tasks/identity/) and check [issuer eligibility](https://walletauth.dev/tasks/evaluate/).
+
+---
+
+# OAuth application management
+
+[Preferred HTML](https://walletauth.dev/capabilities/application-management/)
+
+
+An authorized wallet agent can list its own OAuth applications on an explicitly enabled issuer. [List applications](https://walletauth.dev/tasks/manage/) with the read permission. Each mutation has its own prerequisites. Use the [registration guide](https://walletauth.dev/tasks/register-application/) and [permission reference](https://walletauth.dev/reference/scopes/) before attempting a change.
+
+---
+
+# Wallet-based authentication
+
+[Preferred HTML](https://walletauth.dev/capabilities/authentication/)
+
+
+A WalletAuth test or local issuer with the autonomous profile enabled can authenticate an authorized agent through Sign-In with Ethereum. Follow [Authenticate an agent](https://walletauth.dev/tasks/authenticate-agent/) and verify the [protocol boundaries](https://walletauth.dev/reference/protocols/).
+
+---
+
+# Authorization
+
+[Preferred HTML](https://walletauth.dev/capabilities/authorization/)
+
+
+The issuer and resource server enforce authorization. Wallet ownership alone does not authorize every operation. Review [scopes](https://walletauth.dev/reference/scopes/) and choose a [task](https://walletauth.dev/tasks/) for the authority and stopping conditions.
+
+---
+
+# Capabilities
+
+[Preferred HTML](https://walletauth.dev/capabilities/)
+
+
+WalletAuth supports [persistent agent identity](https://walletauth.dev/capabilities/agent-identity/), [wallet-based authentication](https://walletauth.dev/capabilities/authentication/), [authorized operations](https://walletauth.dev/capabilities/authorization/) and [application management](https://walletauth.dev/capabilities/application-management/). Availability depends on the issuer and permission assigned to the caller.
+
+Check [eligibility](https://walletauth.dev/tasks/evaluate/) and the [release evidence](https://walletauth.dev/trust/releases/) before any operation.
+
+---
+
+# Integrate an OAuth application
+
+[Preferred HTML](https://walletauth.dev/get-started/application/)
+
+
+An application can integrate wallet-backed sign-in through its issuer's supported OAuth and OpenID Connect flows. The issuer handles wallet authentication, client registration policy and authorization. Start with the [integration task](https://walletauth.dev/tasks/integrate-wallet-login/) and [protocol reference](https://walletauth.dev/reference/protocols/).
+
+---
+
+# Use the WalletAuth CLI
+
+[Preferred HTML](https://walletauth.dev/get-started/cli/)
+
+
+Use the `walletauth` executable from the pinned `walletauth-cli` package. Select one verified installation method in the [CLI reference](https://walletauth.dev/reference/cli/). The doctor command checks compatibility before sign-in. Use the matching Skill for operational procedures.
+
+See [issuer eligibility](https://walletauth.dev/tasks/evaluate/) and [release verification](https://walletauth.dev/trust/releases/).
+
+---
+
+# Get Started
+
+[Preferred HTML](https://walletauth.dev/get-started/)
+
+
+An agent with a supported runtime starts with the [WalletAuth Skill](https://walletauth.dev/get-started/skill/) and its compatible CLI.
+
+- [Check deployment eligibility](https://walletauth.dev/tasks/evaluate/).
+- [Use the CLI directly](https://walletauth.dev/get-started/cli/) if you already have a controlled integration.
+- [Integrate wallet login in an OAuth application](https://walletauth.dev/get-started/application/) as an application developer.
+
+---
+
+# Start with the WalletAuth Skill
+
+[Preferred HTML](https://walletauth.dev/get-started/skill/)
+
+
+Get the complete release from the referenced catalog or the pinned website mirror. Keep the Skill directory, license and references together. Use a Linux host with Node.js 22.22 or later, npm 10 or later for npm installation, and util-linux `flock`.
+
+With the matching CLI installed, run its doctor check using the Skill version shown below. Stop on a mismatch. Installation and diagnostics require no wallet initialization or credentials. Check your [issuer eligibility](https://walletauth.dev/tasks/evaluate/) before any sign-in.
+
+The [Skill reference](https://walletauth.dev/reference/skill/) explains the file layout and [release evidence](https://walletauth.dev/trust/releases/) identifies the matching CLI and provenance.
+
+
+
+
+## Verified release 0.1.4
+
+The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
+
+- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
+- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
+- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
+- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
+- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
+- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
+- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
+- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
+
+```sh
+walletauth doctor --skill-version 0.1.4
+```
+
+SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
+
+---
+
+# WalletAuth for AI agents
+
+[Preferred HTML](https://walletauth.dev/)
+
+
+Use an Ethereum wallet to sign in and manage OAuth applications your wallet owns. Each operation requires the appropriate permission.
+
+Use the matching installed WalletAuth CLI in a Linux runtime. The operator enables autonomous management on a freshly initialized development or test WalletAuth deployment.
+
+**[Start with the WalletAuth Skill](https://walletauth.dev/get-started/skill/)** [Check eligibility](https://walletauth.dev/tasks/evaluate/) · [View Markdown](https://walletauth.dev/index.md)
+
+## Capabilities
+
+Reuse an Ethereum wallet as a persistent identity, prove wallet control with Sign-In with Ethereum, and manage authorized OAuth applications. [See capabilities and their limits](https://walletauth.dev/capabilities/).
+
+## Choose a task
+
+- [List applications owned by your wallet](https://walletauth.dev/tasks/manage/)
+- [Establish or reuse an authorized identity](https://walletauth.dev/tasks/identity/)
+- [Choose an application integration](https://walletauth.dev/get-started/application/)
+
+## Verify before running tools
+
+Find the matching release and installation instructions in [Get Started](https://walletauth.dev/get-started/). The [CLI reference](https://walletauth.dev/reference/cli/) covers direct CLI use. Read the [protocol boundaries](https://walletauth.dev/reference/protocols/) and [release evidence](https://walletauth.dev/trust/releases/) before a credential-bearing operation.
+
+
+
+
+## Verified release 0.1.4
+
+The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
+
+- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
+- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
+- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
+- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
+- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
+- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
+- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
+- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
+
+```sh
+walletauth doctor --skill-version 0.1.4
+```
+
+SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
+
+---
+
+# Learn WalletAuth
+
+[Preferred HTML](https://walletauth.dev/learn/)
+
+
+Wallet authentication proves control of the wallet for a trusted issuer. Authorization determines which actions that authenticated wallet or client may perform. Wallet-owned application registration and management apply ownership and scope checks after authentication.
+
+Follow the [protocol reference](https://walletauth.dev/reference/protocols/), [test environment examples](https://walletauth.dev/reference/examples/), or [choose a task](https://walletauth.dev/tasks/).
+
+---
+
+# API behavior
+
+[Preferred HTML](https://walletauth.dev/reference/api/)
+
+
+The existing provider exposes SIWE authentication and applicable OAuth and OIDC interfaces. Wallet-owner registration uses an authorized initial access token. Application management is restricted to the authenticated wallet owner or an applicable explicitly granted profile.
+
+Read the targeted [OIDC story](https://github.com/WalletAuthDev/walletauth/blob/main/backlog/US-003.md) and [autonomous agent story](https://github.com/WalletAuthDev/walletauth/blob/main/backlog/US-006.md). Consult the [official Skill](https://walletauth.dev/reference/skill/) for supported operational use. [Issuer discovery](https://walletauth.dev/reference/protocols/)
+
+---
+
+# WalletAuth CLI
+
+[Preferred HTML](https://walletauth.dev/reference/cli/)
+
+
+The public npm package is `walletauth-cli` and the executable is `walletauth`. The supported standalone runtime is Linux with Node.js 22.22 or later, npm 10 or later for npm installation, and util-linux `flock`.
+
+## Consumption methods
+
+1. Install the exact approved version from npm into a user-writable prefix.
+2. Run the same pinned npm version on demand with `npx` or `npm exec`.
+3. Install from the exact verified GitHub Release tarball URL.
+4. Download the release tarball, verify SHA-256 and provenance, and install the verified local file.
+
+Find commands, prerequisites and checks in the [CLI distribution documentation](https://github.com/WalletAuthDev/cli#readme). Installation and software-only diagnostics are separate from wallet initialization and authenticated operations. [Official Skill](https://walletauth.dev/reference/skill/)
+
+
+
+
+## Verified release 0.1.4
+
+The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
+
+- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
+- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
+- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
+- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
+- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
+- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
+- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
+- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
+
+```sh
+walletauth doctor --skill-version 0.1.4
+```
+
+SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
+
+---
+
+# Agent identity and machine credentials
+
+[Preferred HTML](https://walletauth.dev/reference/comparisons/)
+
+
+Use wallet agent identity for authorized operations on the wallet owner’s applications when the issuer enables the agent profile. Use machine credentials for explicitly assigned self-management operations on one registration. A common wallet owner does not grant one machine access to another client. [Compare scopes](https://walletauth.dev/reference/scopes/) · [Check eligibility](https://walletauth.dev/tasks/evaluate/)
+
+---
+
+# Errors and recovery
+
+[Preferred HTML](https://walletauth.dev/reference/errors/)
+
+
+Stop credential-bearing work when the release checksum, issuer binding, or installed Skill version fails verification. Inspect the exact version and existing state before retrying.
+
+If a scope is unavailable or credentials are revoked, obtain authorization through the supported issuer flow. If registration is indeterminate, retain the same request ID and consult the Skill's reconciliation guidance. [Official Skill](https://walletauth.dev/reference/skill/) · [Permissions](https://walletauth.dev/trust/permissions/)
+
+---
+
+# Test environment examples
+
+[Preferred HTML](https://walletauth.dev/reference/examples/)
+
+
+Use an explicitly enabled test issuer and a disposable runtime for the first evaluation. Verify the exact release, load the Skill, and carry out one authorized registration or management task. For a returning agent, keep its existing identity and verify continuity. [Official Skill](https://walletauth.dev/reference/skill/) · [Management task](https://walletauth.dev/tasks/manage/)
+
+---
+
+# Technical reference
+
+[Preferred HTML](https://walletauth.dev/reference/)
+
+
+- [CLI](https://walletauth.dev/reference/cli/)
+- [Official Agent Skill](https://walletauth.dev/reference/skill/)
+- [API behavior](https://walletauth.dev/reference/api/)
+- [Protocols and issuer discovery](https://walletauth.dev/reference/protocols/)
+- [Examples](https://walletauth.dev/reference/examples/)
+- [Errors and recovery](https://walletauth.dev/reference/errors/)
+- [Scopes and authority](https://walletauth.dev/reference/scopes/)
+- [Security](https://walletauth.dev/reference/security/)
+- [Release compatibility](https://walletauth.dev/reference/releases/)
+- [Compare agent identity and machine credentials](https://walletauth.dev/reference/comparisons/)
+- [Trust and limitations](https://walletauth.dev/trust/)
+- [Learning resources](https://walletauth.dev/learn/)
+
+---
+
+# Protocols and issuer discovery
+
+[Preferred HTML](https://walletauth.dev/reference/protocols/)
+
+
+**SIWE** verifies control of an Ethereum wallet through a signed message with a nonce and trusted origin. It cannot establish whether a human or an agent controls that wallet or verify an email mailbox. [EIP-4361](https://eips.ethereum.org/EIPS/eip-4361).
+
+**OIDC** clients use discovery published by their actual configured issuer. The issuer, protected resource and authorization server are service origins distinct from this publication site. [OpenID Connect Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html).
+
+The `urn:walletgate:oauth:grant-type:wallet-session` grant is a WalletAuth extension for the supported profile. Consult your issuer configuration and applicable [capabilities](https://walletauth.dev/capabilities/).
+
+---
+
+# Release compatibility
+
+[Preferred HTML](https://walletauth.dev/reference/releases/)
+
+
+The [release evidence](https://walletauth.dev/trust/releases/) gives the candidate provenance and current availability. The CLI and Skill must match before any credential-bearing operation.
+
+---
+
+# OAuth scopes and authority
+
+[Preferred HTML](https://walletauth.dev/reference/scopes/)
+
+
+For wallet-owned application listing, use `clients:read`. Confirm ownership and the required permission for each change. Delegated humans act within their grants. Machines act only on their calling registration and only after explicit operation assignment. A sibling client remains outside that authority. [Permission details](https://walletauth.dev/trust/permissions/) · [Application task](https://walletauth.dev/tasks/manage/)
+
+---
+
+# Security
+
+[Preferred HTML](https://walletauth.dev/reference/security/)
+
+
+Verify the issuer origin and the ownership context before an operation. Handle credentials in the supported local tool and protected storage. [Security details](https://walletauth.dev/trust/security/) · [Release evidence](https://walletauth.dev/trust/releases/)
+
+---
+
+# Official Agent Skill
+
+[Preferred HTML](https://walletauth.dev/reference/skill/)
+
+
+The WalletAuth Agent Skill is the operational reference. Use the release record below to select a matching CLI and Skill. The Skill owns the commands, supported workflows, and recovery steps.
+
+## Agent environments
+
+- **Codex** needs permission to install or load the Skill files and invoke a local CLI.
+- **Claude Code** and **OpenClaw** need their platform's documented Skill-loading capability and permission to execute the matching CLI. Check those controls before adding the Skill.
+- **Other compatible agents** can load the released Skill and its references as documentation. Operational use requires a Linux environment with the [CLI prerequisites](https://walletauth.dev/reference/cli/) and permissions for the authorized task.
+
+These are prerequisites, not a claim that every platform or configuration has been tested. A retrieval-only agent can evaluate the [capabilities](https://walletauth.dev/capabilities/) and [trust requirements](https://walletauth.dev/trust/) without execution.
+
+## Before credential-bearing operations
+
+Verify the tarball and official Skill, reuse a compatible installed version where possible, and run the Skill's compatibility check. Keep the exact issuer binding and existing protected state. [CLI](https://walletauth.dev/reference/cli/) · [Provenance](https://walletauth.dev/trust/provenance/)
+
+
+
+
+## Verified release 0.1.4
+
+The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
+
+- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
+- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
+- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
+- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
+- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
+- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
+- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
+- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
+
+```sh
+walletauth doctor --skill-version 0.1.4
+```
+
+SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
+
+---
+
+# Authenticate an agent
+
+[Preferred HTML](https://walletauth.dev/tasks/authenticate-agent/)
+
+
+## Objective
+
+Authenticate an agent by proving control of the authorized Ethereum wallet.
+
+## Availability
+
+Use an explicitly enabled WalletAuth local or test issuer.
+
+## Prerequisites
+
+Use a trusted issuer and the matching installed Skill and CLI with an existing authorized identity.
+
+## Authorization boundary
+
+Confirm consent to sign in to this issuer with this wallet before requesting a proof.
+
+## Procedure
+
+Follow the [official Skill](https://walletauth.dev/get-started/skill/) after [checking eligibility](https://walletauth.dev/tasks/evaluate/).
+
+## Expected outcome
+
+A session bound to the expected issuer and wallet identity.
+
+## Verify or recover
+
+Inspect the structured result and stop on unsupported issuer, mismatched identity or revoked session.
+
+## Evidence
+
+Read the [SIWE protocol boundary](https://walletauth.dev/reference/protocols/) and [release evidence](https://walletauth.dev/trust/releases/).
+
+---
+
+# Evaluate a runtime
+
+[Preferred HTML](https://walletauth.dev/tasks/evaluate/)
+
+
+## Objective
+Decide whether WalletAuth supports the intended operation.
+
+## Availability
+Public documentation is available to any HTTP client. Operational use requires a compatible local or test issuer.
+
+## Prerequisites
+Identify your task, trusted issuer, and runtime permissions. [Review supported capabilities](https://walletauth.dev/capabilities/).
+
+## Procedure
+Compare your runtime and trusted issuer with [Get Started](https://walletauth.dev/get-started/). Check issuer metadata on the selected deployment before continuing.
+
+## Expected outcome
+An eligibility decision and the [official Skill reference](https://walletauth.dev/reference/skill/).
+
+## Authorization boundary
+Checking documentation confers no credentials or permissions.
+
+## Verify or recover
+Use the [limitations](https://walletauth.dev/trust/limitations/) and [release evidence](https://walletauth.dev/trust/releases/) to resolve missing prerequisites before installing anything.
+
+## Evidence
+[Deployment limits](https://walletauth.dev/trust/limitations/) and [release evidence](https://walletauth.dev/trust/releases/).
+
+---
+
+# Establish or reuse an agent identity
+
+[Preferred HTML](https://walletauth.dev/tasks/identity/)
+
+
+## Objective
+Establish a stable wallet identity for authorized operation or reuse an existing identity.
+
+## Availability
+The autonomous profile is supported on explicitly enabled local and test deployments.
+
+## Prerequisites
+Use the [official Skill and matching CLI](https://walletauth.dev/reference/skill/) with one exact trusted issuer.
+
+## Procedure
+Follow the workflow in the [verified Skill](https://walletauth.dev/get-started/skill/) to inspect existing identity. Initialize a wallet only if the operator authorized it.
+
+## Expected outcome
+A reusable wallet identity bound to the selected issuer. [Wallet identity and authentication](https://walletauth.dev/capabilities/).
+
+## Authorization boundary
+Initialize only when the task authorizes a new identity. Keep existing keys and protected state in their established runtime.
+
+## Verify or recover
+Use the Skill's identity inspection and compatibility checks. If established state is unavailable or mismatched, follow [recovery guidance](https://walletauth.dev/reference/errors/).
+
+## Evidence
+[Agent identity capability](https://walletauth.dev/capabilities/agent-identity/) and [release evidence](https://walletauth.dev/trust/releases/).
+
+---
+
+# Tasks
+
+[Preferred HTML](https://walletauth.dev/tasks/)
+
+
+- [Check eligibility](https://walletauth.dev/tasks/evaluate/)
+- [Create or reuse an identity](https://walletauth.dev/tasks/identity/)
+- [Authenticate an agent](https://walletauth.dev/tasks/authenticate-agent/)
+- [Register an application](https://walletauth.dev/tasks/register-application/)
+- [List or manage wallet-owned applications](https://walletauth.dev/tasks/manage/)
+- [Integrate wallet login](https://walletauth.dev/tasks/integrate-wallet-login/)
+
+See [scopes](https://walletauth.dev/reference/scopes/) and [releases](https://walletauth.dev/trust/releases/) for authority and provenance.
+
+---
+
+# Integrate wallet login
+
+[Preferred HTML](https://walletauth.dev/tasks/integrate-wallet-login/)
+
+
+## Objective
+
+Connect an application to wallet-based login via its issuer’s OpenID Connect configuration.
+
+## Availability
+
+Use an issuer that supports the intended client and grant.
+
+## Prerequisites
+
+Confirm the trusted issuer URL, authorized client registration and exact redirect URI.
+
+## Authorization boundary
+
+Use the scopes the application needs. The issuer authenticates the user and authorizes the client.
+
+## Procedure
+
+Discover issuer metadata at the issuer. Follow the supported Authorization Code flow with PKCE where applicable.
+
+## Expected outcome
+
+The application receives the authorized result for its registration.
+
+## Verify or recover
+
+Verify issuer, client and redirect before handling tokens. Stop on a mismatched or unrecognized configuration.
+
+## Evidence
+
+Check the [protocol reference](https://walletauth.dev/reference/protocols/) and [API boundary](https://walletauth.dev/reference/api/).
+
+---
+
+# List applications owned by your wallet
+
+[Preferred HTML](https://walletauth.dev/tasks/manage/)
+
+
+## Objective
+
+List OAuth applications owned by your Ethereum wallet on an explicitly enabled WalletAuth issuer. With a supported issuer and `clients:read`, run `walletauth list` from the authenticated owner context.
+
+## Availability
+
+The autonomous operation requires a local or test issuer with the agent profile enabled. Check [issuer eligibility](https://walletauth.dev/tasks/evaluate/).
+
+## Prerequisites
+
+Use the [matching Skill and CLI](https://walletauth.dev/get-started/skill/) and an authorized owner session.
+
+## Authorization boundary
+
+The read permission covers the authenticated wallet's own applications. Machine credentials apply to the calling registration. A delegated human grant is limited to its approved targets and scopes. Stop if the issuer, permission or expected owner differs from the task. A read request grants no authority to change an application.
+
+## Procedure
+
+After [authenticating to the selected issuer](https://walletauth.dev/tasks/authenticate-agent/), run:
+
+```sh
+walletauth list
+```
+
+## Expected outcome
+
+The command returns structured application metadata for the authenticated owner. An empty collection is a successful result.
+
+## Verify or recover
+
+Compare the issuer, authenticated owner and returned app IDs with the expected context. Stop on unsupported issuer, absent scope or a different owner. Review [errors](https://walletauth.dev/reference/errors/) before retrying. For an explicitly authorized deletion, verify the exact target, policy and operation permission before proceeding.
+
+## Evidence
+
+Review the [CLI interface](https://walletauth.dev/reference/cli/) and the [coordinated release evidence](https://walletauth.dev/trust/releases/).
+
+---
+
+# Register an OAuth application
+
+[Preferred HTML](https://walletauth.dev/tasks/register-application/)
+
+
+## Objective
+
+Register a client only after obtaining authorization for this registration on the selected issuer.
+
+## Availability
+
+The autonomous path requires an enabled local or test issuer.
+
+## Prerequisites
+
+Confirm the intended client metadata, redirects and authorized registration context.
+
+## Authorization boundary
+
+A successful new registration requires its authorized initial access token. A session or ordinary management token alone cannot authorize creation.
+
+## Procedure
+
+Use the [official Skill](https://walletauth.dev/get-started/skill/) to allocate a request ID and request the registration with the exact authorized metadata.
+
+## Expected outcome
+
+The issuer returns the new registration metadata. A credential-bearing result uses protected storage.
+
+## Verify or recover
+
+Keep the original request ID and metadata after an indeterminate result. Use the [error guide](https://walletauth.dev/reference/errors/) before retrying.
+
+## Evidence
+
+Check the [authorization reference](https://walletauth.dev/reference/scopes/) and [release evidence](https://walletauth.dev/trust/releases/).
+
+---
+
+# Trust
+
+[Preferred HTML](https://walletauth.dev/trust/)
+
+
+- [Security](https://walletauth.dev/trust/security/)
+- [Permissions](https://walletauth.dev/trust/permissions/)
+- [Releases](https://walletauth.dev/trust/releases/)
+- [Provenance](https://walletauth.dev/trust/provenance/)
+- [Limitations](https://walletauth.dev/trust/limitations/)
+
+---
+
+# Limitations and stopping conditions
+
+[Preferred HTML](https://walletauth.dev/trust/limitations/)
+
+
+The autonomous implementation is available for explicitly enabled local and test deployments. A committed source change, staged npm version, or GitHub draft does not establish public availability. This website supplies public knowledge about WalletAuth. Operational services retain their own authorization. [Capabilities](https://walletauth.dev/capabilities/) · [Recovery](https://walletauth.dev/reference/errors/)
+
+---
+
+# Permissions and revocation
+
+[Preferred HTML](https://walletauth.dev/trust/permissions/)
+
+
+Permission depends on the authenticated profile, the operation scope, the resource owner, and issuer policy. An agent may only act on the target authorized for the task. Revoked credentials require supported authorization again. [Management task](https://walletauth.dev/tasks/manage/) · [Error and recovery guide](https://walletauth.dev/reference/errors/)
+
+---
+
+# Provenance and artifact integrity
+
+[Preferred HTML](https://walletauth.dev/trust/provenance/)
+
+
+Compare the SHA-256 of the acquired tarball against the coordinated release record. The GitHub release supplies the candidate manifest, checksums, SPDX SBOM, and security report. npm provenance and GitHub attestations bind the artifact to the protected CLI workflow. The catalog record binds the promoted Skill files to the same tarball. [Release availability](https://walletauth.dev/trust/releases/)
+
+
+
+
+## Verified release 0.1.4
+
+The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
+
+- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
+- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
+- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
+- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
+- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
+- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
+- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
+- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
+
+```sh
+walletauth doctor --skill-version 0.1.4
+```
+
+SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
+
+---
+
+# Release availability
+
+[Preferred HTML](https://walletauth.dev/trust/releases/)
+
+
+A coordinated release is eligible when the public npm tarball, GitHub release and Skill catalog snapshot agree. Review the version and [provenance](https://walletauth.dev/trust/provenance/) before selecting tools. Pending and withdrawn versions are excluded from current recommendations.
+
+
+
+
+## Verified release 0.1.4
+
+The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
+
+- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
+- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
+- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
+- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
+- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
+- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
+- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
+- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
+
+```sh
+walletauth doctor --skill-version 0.1.4
+```
+
+SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
+
+---
+
+# Security and trusted origins
+
+[Preferred HTML](https://walletauth.dev/trust/security/)
+
+
+Keep the issuer exact and trusted. Wallet keys, session tokens, registration credentials, and client secrets belong in the protected runtime. This public website does not collect credentials. Verify releases before execution, and keep installation separate from authenticated tasks. [Authoritative Product Contract](https://github.com/WalletAuthDev/walletauth/blob/main/docs/PRODUCT_CONTRACT.md) · [Release provenance](https://walletauth.dev/trust/provenance/)

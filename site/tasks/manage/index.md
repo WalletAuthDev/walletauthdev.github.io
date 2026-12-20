@@ -1,24 +1,40 @@
-# Manage wallet-owned applications
+# List applications owned by your wallet
 
 [Preferred HTML](https://walletauth.dev/tasks/manage/)
 
 
 ## Objective
-Register or manage an application owned by the authenticated wallet.
+
+List OAuth applications owned by your Ethereum wallet on an explicitly enabled WalletAuth issuer. With a supported issuer and `clients:read`, run `walletauth list` from the authenticated owner context.
 
 ## Availability
-The autonomous workflow requires an issuer that explicitly enables the test or local profile.
+
+The autonomous operation requires a local or test issuer with the agent profile enabled. Check [issuer eligibility](https://walletauth.dev/tasks/evaluate/).
 
 ## Prerequisites
-A trusted issuer, existing authorized identity, matching CLI and [official Skill](/reference/skill/), and applicable scopes.
 
-## Expected outcome
-A verified registration or management result for the selected application. [Application capabilities](/capabilities/).
+Use the [matching Skill and CLI](https://walletauth.dev/get-started/skill/) and an authorized owner session.
 
 ## Authorization boundary
-Only perform the requested operation on the authorized target. Deletion requires the configured policy, scope, exact target, and explicit authorization.
+
+The read permission covers the authenticated wallet's own applications. Machine credentials apply to the calling registration. A delegated human grant is limited to its approved targets and scopes. Stop if the issuer, permission or expected owner differs from the task. A read request grants no authority to change an application.
+
+## Procedure
+
+After [authenticating to the selected issuer](https://walletauth.dev/tasks/authenticate-agent/), run:
+
+```sh
+walletauth list
+```
+
+## Expected outcome
+
+The command returns structured application metadata for the authenticated owner. An empty collection is a successful result.
 
 ## Verify or recover
-Use the Skill and [error guide](/reference/errors/) to verify the result. Preserve a request ID across an indeterminate registration.
 
+Compare the issuer, authenticated owner and returned app IDs with the expected context. Stop on unsupported issuer, absent scope or a different owner. Review [errors](https://walletauth.dev/reference/errors/) before retrying. For an explicitly authorized deletion, verify the exact target, policy and operation permission before proceeding.
 
+## Evidence
+
+Review the [CLI interface](https://walletauth.dev/reference/cli/) and the [coordinated release evidence](https://walletauth.dev/trust/releases/).

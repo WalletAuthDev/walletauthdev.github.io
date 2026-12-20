@@ -1,0 +1,10 @@
+{
+  "0.1.4": {
+    "files": {
+      "LICENSE": "fdff9a27cc840d7e9f896cddc3a93d6c1d7a9f231ce8205ff9eb80b7b8a26e59",
+      "SKILL.md": "3ad5c32df438409b1b5d34c97164fc1d683983726c4477aaf679972692cf8385",
+      "references/workflow.md": "796dd5c2f1a3afab1b9ce1d825ea04409120cac356092acec9569472dfd6d9ef"
+    },
+    "removed": false
+  }
+}
