@@ -97,7 +97,7 @@
   "generator": "Hugo 0.172.3",
   "inputs": {
     "publicationPolicy": "021204d60b9629b91f393ac70f2a3f689288bf0f7875127835ec00ca3007737e",
-    "website": "9f3ee0b223f20caf7d6a7c120183e30dea0bb9e86da318aa143c71a6b7a993be"
+    "website": "4b48009f0f760bd1a7365499bf5e583eae593bde87f00dc43cccc0ff22ccae30"
   },
   "origin": "https://walletauth.dev",
   "policy": "P2-v1",
@@ -121,6 +121,6 @@
   "schema": 2,
   "source": {
     "repository": "WalletAuthDev/walletauth",
-    "revision": "ed3d7865f2eab0384988b0a46f4e36b384700ecd"
+    "revision": "bf432f80f2cac0fdaa558d9c06ee6004071916fe"
   }
 }
