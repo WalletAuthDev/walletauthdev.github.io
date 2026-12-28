@@ -9,6 +9,8 @@ With the matching CLI installed, run its doctor check using the Skill version sh
 
 The [Skill reference](https://walletauth.dev/reference/skill/) explains the file layout and [release evidence](https://walletauth.dev/trust/releases/) identifies the matching CLI and provenance.
 
+Use the [domain and URL contract](https://walletauth.dev/reference/urls/) to verify the exact issuer and its supported operations. The hosted design does not promise autonomous access. The Skill requires an explicitly enabled local or test issuer.
+
 
 
 

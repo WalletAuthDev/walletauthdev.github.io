@@ -23,6 +23,8 @@ Reuse an Ethereum wallet as a persistent identity, prove wallet control with Sig
 
 Find the matching release and installation instructions in [Get Started](https://walletauth.dev/get-started/). The [CLI reference](https://walletauth.dev/reference/cli/) covers direct CLI use. Read the [protocol boundaries](https://walletauth.dev/reference/protocols/) and [release evidence](https://walletauth.dev/trust/releases/) before a credential-bearing operation.
 
+Check the [WalletAuth domains and URLs](https://walletauth.dev/reference/urls/) to identify the proposed service origin, exact issuer and application API.
+
 
 
 
