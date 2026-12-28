@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="robots" content="index, follow" />
+  
+<title>API – WalletAuth</title>
+  <meta name="description" content="The WalletAuth identity-service issuer, browser approval procedures and supported HTTP operations." /><link rel="canonical" href="https://walletauth.dev/api/" itemprop="url" />
+
+<meta property="og:title" content="API">
+<meta
+  property="og:description"
+  content="
+    The WalletAuth identity-service issuer, browser approval procedures and supported HTTP operations.
+  ">
+<meta
+  property="og:type"
+  content="
+    article
+  ">
+<meta property="og:url" content="https://walletauth.dev/api/"><meta property="article:section" content="">
+
+
+
+
+	<meta itemprop="name" content="API">
+	<meta itemprop="description" content="The WalletAuth identity-service issuer, browser approval procedures and supported HTTP operations.">
+	<meta itemprop="wordCount" content="3356">
+	<meta name="twitter:card" content="summary">
+	<meta name="twitter:title" content="API">
+	<meta name="twitter:description" content="The WalletAuth identity-service issuer, browser approval procedures and supported HTTP operations.">
+
+    <link rel="preload" href="/css/compiled/main.min.3b276d05034aeb15d2c65aab712900688d62088e96788350c2cd46b330b801a5.css" as="style" integrity="sha256-OydtBQNK6xXSxlqrcSkAaI1iCI6WeINQws1GszC4AaU=" />
+    <link href="/css/compiled/main.min.3b276d05034aeb15d2c65aab712900688d62088e96788350c2cd46b330b801a5.css" rel="stylesheet" integrity="sha256-OydtBQNK6xXSxlqrcSkAaI1iCI6WeINQws1GszC4AaU=" />
+
+  
+
+
+
+
+
+
+<script src="/js/main-head.min.bbb353731723c08eaf67b231610392e3665384806ddb6bee51d4a965494c762e.js" integrity="sha256-u7NTcxcjwI6vZ7IxYQOS42ZThIBt22vuUdSpZUlMdi4="></script>
+
+  
+  
+  <link rel="alternate" type="text/markdown" href="https://walletauth.dev/api/index.md">
+<link rel="stylesheet" href="/site.css">
+
+</head>
+<body>
+    <a href="#content" class="hx:sr-only hx:focus-visible:not-sr-only hx:focus-visible:fixed hx:focus-visible:z-50 hx:focus-visible:top-2 hx:focus-visible:left-2 hx:focus-visible:bg-primary-500 hx:focus-visible:text-white hx:focus-visible:px-4 hx:focus-visible:py-2 hx:focus-visible:rounded-md hx:focus-visible:text-sm hx:focus-visible:font-medium">Skip to content</a><header class="walletauth-header">
+  <div class="walletauth-header-inner">
+    <a href="/" class="walletauth-wordmark" aria-label="WalletAuth home">WalletAuth</a>
+    <nav class="walletauth-nav" aria-label="Main navigation">
+      
+      
+        <a href="/">Home</a>
+      
+        <a href="/get-started/">Get Started</a>
+      
+        <a href="/skills/">Skills</a>
+      
+        <a href="/cli/">CLI</a>
+      
+        <a href="/api/" aria-current="page">API</a>
+      
+    </nav>
+    <div class="walletauth-tools"><button
+    type="button"
+    class="hx:p-1 hx:md:p-2 hx:text-current hx:cursor-pointer hx:hextra-focus-visible"
+    data-search-open
+    aria-haspopup="dialog"
+    aria-controls="hextra-search-dialog"
+    aria-label="Search..."
+    title="Search..."
+  ><svg height=24 xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg><span class="hx:sr-only">Search...</span>
+  </button></div>
+  </div>
+</header>
+
+  <main id="content" class="walletauth-document ">
+  <article class="content">
+    <h1>API</h1>
+    <div id="walletauth-knowledge">
+
+    <p>Use this reference for an integration that talks to a trusted WalletAuth deployment. For a code sample, start with <a href="#oidc-sign-in">OIDC sign-in</a>. For application reads, see <a href="#get-api-applications">GET /api/applications</a>.</p>
+<h2 data-hextra-search-id="origins">Origins and callers<span class="hx:absolute hx:-mt-20" id="origins"></span>
+    <a href="#origins" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><table>
+	<thead>
+			<tr>
+					<th>Address</th>
+					<th>Purpose</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>https://walletauth.dev/api/</code></td>
+					<td>Public documentation on the official website. No credential-bearing requests belong here.</td>
+			</tr>
+			<tr>
+					<td><code>https://id.walletauth.dev</code></td>
+					<td>Proposed hosted identity origin for browser sign-in, OAuth and application management. Live availability is pending production verification.</td>
+			</tr>
+			<tr>
+					<td><code>https://id.walletauth.dev/api/auth</code></td>
+					<td>The proposed deployment&rsquo;s exact OIDC issuer, with the path and no trailing slash.</td>
+			</tr>
+			<tr>
+					<td><code>https://id.walletauth.dev/api/</code></td>
+					<td>Existing API prefix. The application collection URL is <code>https://id.walletauth.dev/api/applications</code>.</td>
+			</tr>
+	</tbody>
+</table>
+<p>For a self-hosted deployment, use its configured origin and append <code>/api/auth</code> for the exact issuer. The API prefix grants no authority and is never the issuer or token audience. Verify metadata anonymously and require the exact issuer and corresponding endpoint URLs before credential-bearing requests. Identity creation is local to the wallet runtime. A wallet address is a user subject after verified SIWE. A machine token&rsquo;s <code>sub</code> is its client ID and can apply only to that registration.</p>
+<p>Use the matching installed WalletAuth CLI in a Linux runtime. The operator enables autonomous management on a freshly initialized development or test WalletAuth deployment.</p>
+<h3 data-hextra-search-id="browser-views">Browser views<span class="hx:absolute hx:-mt-20" id="browser-views"></span>
+    <a href="#browser-views" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><table>
+	<thead>
+			<tr>
+					<th>Service-supplied link</th>
+					<th>Human action</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><code>/</code></td>
+					<td>Sign in with the selected Ethereum wallet.</td>
+			</tr>
+			<tr>
+					<td><code>/#authorize={id}</code></td>
+					<td>Review and decide OIDC authorization.</td>
+			</tr>
+			<tr>
+					<td><code>/#cli={id}</code></td>
+					<td>Grant or deny delegated CLI permissions.</td>
+			</tr>
+			<tr>
+					<td><code>/#machine={id}</code></td>
+					<td>Review the specific machine registration and operations.</td>
+			</tr>
+			<tr>
+					<td><code>/#approve={id}</code></td>
+					<td>Approve QR sign-in on a second device after comparing the confirmation.</td>
+			</tr>
+			<tr>
+					<td><code>/device</code></td>
+					<td>Match the CLI code, sign in, review permissions and decide access.</td>
+			</tr>
+	</tbody>
+</table>
+<p>Fragment views are served by the root page. Follow the transaction link returned by the identity service. The browser submits decisions with the bound session. Loading a link alone cannot authorize an operation.</p>
+<h3 data-hextra-search-id="request-conventions">Request conventions<span class="hx:absolute hx:-mt-20" id="request-conventions"></span>
+    <a href="#request-conventions" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Paths below are relative to the trusted identity origin, written as <code>$TRUSTED_ORIGIN</code> in shell examples. Identifiers such as <code>{id}</code> and <code>{client_id}</code> must come from your own verified transaction or authorized metadata. Fields in angle brackets are redacted values. Examples are transport illustrations and never execute on this site.</p>
+<p><code>Browser GET</code> uses the current first-party Secure/HttpOnly cookies where applicable. <code>Browser JSON</code> adds the exact <code>Origin</code> header and <code>Content-Type: application/json</code>. Never export the cookies to automation. <code>Agent JSON</code> is for the enabled local or test runtime with those same-origin headers, <code>X-Walletgate-Agent: 1</code> and its own protected cookies. <code>Form</code> means <code>Content-Type: application/x-www-form-urlencoded</code> on a protocol POST. <code>Bearer</code> means <code>Authorization: Bearer &lt;authorized access token&gt;</code> from that caller. Application write requests with a JSON body use <code>Content-Type: application/json</code>. Send <code>Accept: application/json</code> for JSON responses. Authorization can redirect the browser instead. Response samples omit credentials and nonessential fields.</p>
+<h3 data-hextra-search-id="oidc-sign-in">OIDC sign-in<span class="hx:absolute hx:-mt-20" id="oidc-sign-in"></span>
+    <a href="#oidc-sign-in" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><ol>
+<li>Register the relying party using an authorized IAT and exact HTTPS callback. The confidential client stores its own credential server-side. An OIDC sign-in authenticates a person to that client and does not give the relying party application-management access.</li>
+<li>Read <a href="#get-api-auth-well-known-openid-configuration">discovery</a>. Confirm its <code>issuer</code>, <code>authorization_endpoint</code>, <code>token_endpoint</code>, <code>jwks_uri</code>, <code>userinfo_endpoint</code> and <code>revocation_endpoint</code> against the expected identity origin. Keep the issuer exact across restarts.</li>
+<li>Generate fresh state, a nonce and a PKCE verifier using your OIDC client library. Compute an S256 code challenge. Redirect the user&rsquo;s browser to <a href="#get-api-auth-oauth2-authorize">authorize</a> with <code>client_id</code>, exact <code>redirect_uri</code>, <code>response_type=code</code>, <code>scope=openid</code>, <code>state</code>, <code>nonce</code>, <code>code_challenge</code> and <code>code_challenge_method=S256</code>. Add <code>offline_access</code> only when continued access is required. The user authenticates and reviews consent at the service-supplied link.</li>
+<li>At your callback, validate the returned state. On denial, stop. On success exchange the one-time code using the same redirect URI and original PKCE verifier with <a href="#post-api-auth-oauth2-token">token</a>. Authenticate as the registered client. With your OIDC library and the advertised JWKS, verify the ID token signature, exact issuer, expected audience, expiry and nonce. The canonical user subject is the verified lowercase Ethereum address.</li>
+<li>To read management data, obtain a separate owner or delegated grant with the correct read permission. A relying-party token cannot list applications. With an authorized management token, call <a href="#get-api-applications">GET /api/applications</a> then read the permitted <a href="#get-api-applications-client-id">item</a>. A read-only grant cannot change the application, a second wallet cannot access the first wallet&rsquo;s application, and a machine can read at most its approved self-registration via the item route.</li>
+</ol>
+<h3 data-hextra-search-id="protocols">Protocols and lifetimes<span class="hx:absolute hx:-mt-20" id="protocols"></span>
+    <a href="#protocols" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><table>
+	<thead>
+			<tr>
+					<th>Grant and caller</th>
+					<th>Audience or boundary</th>
+					<th>Lifetime and renewal</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Authorization Code + PKCE, confidential relying party</td>
+					<td><code>openid</code> and optional <code>offline_access</code></td>
+					<td>Code lasts 60 seconds. ID and access tokens last up to 15 minutes. Approved refresh rotates within one seven-day absolute family limit.</td>
+			</tr>
+			<tr>
+					<td>Authorization Code + PKCE, delegated CLI</td>
+					<td><code>urn:walletgate:management</code> and approved targets</td>
+					<td>Access lasts up to 15 minutes. Refresh rotates, with seven days of inactivity and a 30-day maximum grant lifetime.</td>
+			</tr>
+			<tr>
+					<td>Device Authorization, delegated CLI</td>
+					<td><code>urn:walletgate:management</code>, same approved targets</td>
+					<td>Device request lasts five minutes. Honor its interval and <code>slow_down</code> response. The approved grant follows the delegated token limits.</td>
+			</tr>
+			<tr>
+					<td>Client Credentials, machine</td>
+					<td><code>urn:walletgate:self-management</code>, own client ID and selected operation</td>
+					<td>Fifteen-minute access token, no refresh or ID token. Permission changes control future issuance. Existing tokens retain their issued permissions until expiry or deletion of the registration.</td>
+			</tr>
+			<tr>
+					<td>Wallet Session, enabled autonomous runtime</td>
+					<td><code>urn:walletgate:agent-management</code>, wallet owner and approved scope</td>
+					<td>Access lasts up to 15 minutes and cannot outlive its session. No refresh token. Reuse the trusted session or sign in again when authorized.</td>
+			</tr>
+	</tbody>
+</table>
+<p>A replayed rotating refresh credential can invalidate the affected family. Serialize refresh, keep only the latest successful credential and reauthorize if rotation cannot be confirmed. Revocation affects the related family, grant or token within that caller&rsquo;s authority. Browser logout and OAuth revocation are distinct.</p>
+<h3 data-hextra-search-id="security">Security and permissions<span class="hx:absolute hx:-mt-20" id="security"></span>
+    <a href="#security" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Treat approval URLs as interaction handles rather than credentials. Preserve callback URI, browser transaction, state, verifier, issuer and user bindings. Store secrets only with the relying-party service or protected CLI state. Machine requests use approved self-operations. Owner/agent scopes such as <code>clients:read</code> and <code>clients:update</code> are separate. A delegated management token also needs the per-application permission behind that grant. Registration needs a valid single-use IAT. Confirm issuer, exact target and the irreversible intent before deletion.</p>
+<h3 data-hextra-search-id="errors">Errors and recovery<span class="hx:absolute hx:-mt-20" id="errors"></span>
+    <a href="#errors" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>400</code> indicates invalid input, scope, grant or selection. <code>401</code> indicates a missing or expired credential or an invalid proof. <code>403</code> is an origin, session binding or authority denial. <code>404</code> can hide a foreign or unauthorized target. <code>409</code> means the interaction, request or authorization changed. Reload or reconcile. <code>410</code> means a transaction expired or was consumed. For <code>429</code> observe <code>Retry-After</code>. For <code>5xx</code> check service state and reconcile ambiguous writes. Retry registration only with the same stable request ID and identical metadata. A lost one-time secret cannot be recovered by replay.</p>
+<h2 data-hextra-search-id="operation-index">Operation index<span class="hx:absolute hx:-mt-20" id="operation-index"></span>
+    <a href="#operation-index" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p><strong>Identity</strong> · <a href="#get-api-auth-well-known-openid-configuration">GET /api/auth/.well-known/openid-configuration</a> · <a href="#get-api-auth-oauth2-userinfo">GET /api/auth/oauth2/userinfo</a> · <a href="#post-api-auth-oauth2-userinfo">POST /api/auth/oauth2/userinfo</a> · <a href="#get-api-auth-jwks">GET /api/auth/jwks</a></p>
+<p><strong>Authentication</strong> · <a href="#post-api-challenge">POST /api/challenge</a> · <a href="#post-api-verify">POST /api/verify</a> · <a href="#post-api-logout">POST /api/logout</a> · <a href="#get-api-session">GET /api/session</a> · <a href="#post-api-wallet-rpc">POST /api/wallet-rpc</a> · <a href="#post-api-qr-create">POST /api/qr/create</a> · <a href="#post-api-qr-inspect">POST /api/qr/inspect</a> · <a href="#post-api-qr-status">POST /api/qr/status</a> · <a href="#post-api-qr-cancel">POST /api/qr/cancel</a> · <a href="#post-api-qr-challenge">POST /api/qr/challenge</a> · <a href="#post-api-qr-approve">POST /api/qr/approve</a> · <a href="#post-api-qr-reject">POST /api/qr/reject</a> · <a href="#post-api-qr-complete">POST /api/qr/complete</a> · <a href="#post-api-auth-agent-challenge">POST /api/auth/agent/challenge</a> · <a href="#post-api-auth-agent-verify">POST /api/auth/agent/verify</a> · <a href="#post-api-auth-agent-logout">POST /api/auth/agent/logout</a></p>
+<p><strong>Authorization</strong> · <a href="#get-api-auth-oauth2-authorize">GET /api/auth/oauth2/authorize</a> · <a href="#post-api-auth-oauth2-authorize">POST /api/auth/oauth2/authorize</a> · <a href="#post-api-auth-oauth2-token">POST /api/auth/oauth2/token</a> · <a href="#post-api-auth-oauth2-revoke">POST /api/auth/oauth2/revoke</a> · <a href="#post-api-auth-device-code">POST /api/auth/device/code</a> · <a href="#post-api-management-iat">POST /api/management/iat</a> · <a href="#get-api-management-authorizations">GET /api/management/authorizations</a> · <a href="#post-api-management-authorizations-id">POST /api/management/authorizations/{id}</a> · <a href="#get-api-management-machine-authorizations">GET /api/management/machine/authorizations</a> · <a href="#post-api-management-machine-authorizations-id">POST /api/management/machine/authorizations/{id}</a> · <a href="#get-api-authorization-id">GET /api/authorization/{id}</a> · <a href="#post-api-authorization-id">POST /api/authorization/{id}</a> · <a href="#get-api-management-approval-id">GET /api/management/approval/{id}</a> · <a href="#post-api-management-approval-id">POST /api/management/approval/{id}</a> · <a href="#get-api-management-machine-approval-id">GET /api/management/machine/approval/{id}</a> · <a href="#post-api-management-machine-approval-id">POST /api/management/machine/approval/{id}</a> · <a href="#get-api-management-device-session">GET /api/management/device/session</a> · <a href="#post-api-management-device">POST /api/management/device</a></p>
+<p><strong>Application Management</strong> · <a href="#get-api-applications">GET /api/applications</a> · <a href="#post-api-applications">POST /api/applications</a> · <a href="#get-api-applications-client-id">GET /api/applications/{client_id}</a> · <a href="#patch-api-applications-client-id">PATCH /api/applications/{client_id}</a> · <a href="#delete-api-applications-client-id">DELETE /api/applications/{client_id}</a> · <a href="#post-api-management-machine-registrations">POST /api/management/machine/registrations</a> · <a href="#get-api-management-machine-registrations-id">GET /api/management/machine/registrations/{id}</a> · <a href="#post-api-management-machine-registrations-id">POST /api/management/machine/registrations/{id}</a></p>
+<h2 data-hextra-search-id="identity">Identity<span class="hx:absolute hx:-mt-20" id="identity"></span>
+    <a href="#identity" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="get-api-auth-well-known-openid-configuration">GET /api/auth/.well-known/openid-configuration<span class="hx:absolute hx:-mt-20" id="get-api-auth-well-known-openid-configuration"></span>
+    <a href="#get-api-auth-well-known-openid-configuration" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/auth/.well-known/openid-configuration</code>. Anonymous JSON. Discover the exact issuer and authorization, token, UserInfo, revocation, JWKS and device URLs. No parameters. Sample response <code>200 {&quot;issuer&quot;:&quot;https://id.walletauth.dev/api/auth&quot;}</code> with endpoint and grant metadata. Reject a mismatch before sending credentials.</p>
+<h3 data-hextra-search-id="get-api-auth-oauth2-userinfo">GET /api/auth/oauth2/userinfo<span class="hx:absolute hx:-mt-20" id="get-api-auth-oauth2-userinfo"></span>
+    <a href="#get-api-auth-oauth2-userinfo" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/auth/oauth2/userinfo</code>. Relying-party Bearer with an active <code>openid</code> access token. No body or query. Sample response <code>200 {&quot;sub&quot;:&quot;&lt;verified lowercase wallet address&gt;&quot;}</code>. An expired, revoked or unrelated token returns <code>401</code>. Renew within the authorized flow.</p>
+<h3 data-hextra-search-id="post-api-auth-oauth2-userinfo">POST /api/auth/oauth2/userinfo<span class="hx:absolute hx:-mt-20" id="post-api-auth-oauth2-userinfo"></span>
+    <a href="#post-api-auth-oauth2-userinfo" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/auth/oauth2/userinfo</code>. Relying-party Bearer and optional empty form. For a nonempty body use Form without duplicate keys. Sample request body is empty. Example response <code>200 {&quot;sub&quot;:&quot;&lt;verified lowercase wallet address&gt;&quot;}</code>. Correct <code>400</code> form errors and renew after <code>401</code>.</p>
+<h3 data-hextra-search-id="get-api-auth-jwks">GET /api/auth/jwks<span class="hx:absolute hx:-mt-20" id="get-api-auth-jwks"></span>
+    <a href="#get-api-auth-jwks" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/auth/jwks</code>. Anonymous JSON. No arguments. Sample response <code>200 {&quot;keys&quot;:[{&quot;kty&quot;:&quot;RSA&quot;,&quot;alg&quot;:&quot;RS256&quot;,&quot;kid&quot;:&quot;&lt;key id&gt;&quot;}]}</code> with public key parameters. Reload once for an unknown <code>kid</code> and fail verification if it is absent.</p>
+<h2 data-hextra-search-id="authentication">Authentication<span class="hx:absolute hx:-mt-20" id="authentication"></span>
+    <a href="#authentication" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="post-api-challenge">POST /api/challenge<span class="hx:absolute hx:-mt-20" id="post-api-challenge"></span>
+    <a href="#post-api-challenge" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/challenge</code>. Browser JSON, start SIWE for the selected wallet. Example <code>{&quot;address&quot;:&quot;&lt;Ethereum address&gt;&quot;,&quot;chainId&quot;:1}</code>. Success <code>200</code> returns <code>message</code>, <code>address</code>, <code>expiresAt</code> and a protected attempt cookie. On <code>400</code> correct the address or chain and request a fresh challenge.</p>
+<h3 data-hextra-search-id="post-api-verify">POST /api/verify<span class="hx:absolute hx:-mt-20" id="post-api-verify"></span>
+    <a href="#post-api-verify" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/verify</code>. Browser JSON with the attempt cookie from <code>/api/challenge</code>. Example <code>{&quot;message&quot;:&quot;&lt;exact SIWE message&gt;&quot;,&quot;signature&quot;:&quot;&lt;wallet signature&gt;&quot;}</code>. Success <code>200 {&quot;success&quot;:true}</code> establishes the browser session. On <code>401</code> review and sign a fresh challenge at the intended domain.</p>
+<h3 data-hextra-search-id="post-api-logout">POST /api/logout<span class="hx:absolute hx:-mt-20" id="post-api-logout"></span>
+    <a href="#post-api-logout" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/logout</code>. Browser JSON with the current session. Example <code>{}</code>. Success <code>200 {&quot;success&quot;:true}</code> clears browser session cookies. On <code>400</code> report failure. An agent session uses its own logout route.</p>
+<h3 data-hextra-search-id="get-api-session">GET /api/session<span class="hx:absolute hx:-mt-20" id="get-api-session"></span>
+    <a href="#get-api-session" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/session</code>. Browser GET with the current session. No body. Example <code>200 {&quot;address&quot;:&quot;&lt;verified wallet address&gt;&quot;}</code>. A <code>401</code> means sign in through the browser on the intended origin.</p>
+<h3 data-hextra-search-id="post-api-wallet-rpc">POST /api/wallet-rpc<span class="hx:absolute hx:-mt-20" id="post-api-wallet-rpc"></span>
+    <a href="#post-api-wallet-rpc" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/wallet-rpc</code>. Browser JSON on the trusted origin, for <code>eth_chainId</code> only. Example <code>{&quot;method&quot;:&quot;eth_chainId&quot;,&quot;params&quot;:[]}</code>. Success <code>200 {&quot;result&quot;:&quot;0x1&quot;}</code>. <code>400</code> rejects other RPC methods, <code>503</code> means no configured RPC, and <code>502</code> means unavailable or wrong network. Ask the operator to check its Ethereum Mainnet provider.</p>
+<h3 data-hextra-search-id="post-api-qr-create">POST /api/qr/create<span class="hx:absolute hx:-mt-20" id="post-api-qr-create"></span>
+    <a href="#post-api-qr-create" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/qr/create</code>. Browser JSON initiating a QR flow. Example <code>{}</code>. Success <code>200</code> returns <code>id</code>, confirmation, <code>expiresAt</code>, <code>state</code>, <code>origin</code> and <code>approvalUrl</code> with <code>/#approve={id}</code>. It binds the request to the initiating browser and replaces its older request. On <code>429</code>, wait and restart.</p>
+<h3 data-hextra-search-id="post-api-qr-inspect">POST /api/qr/inspect<span class="hx:absolute hx:-mt-20" id="post-api-qr-inspect"></span>
+    <a href="#post-api-qr-inspect" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/qr/inspect</code>. Phone Browser JSON. Example <code>{&quot;id&quot;:&quot;&lt;QR id&gt;&quot;}</code>. Success <code>200</code> returns the transaction&rsquo;s <code>id</code>, <code>confirmation</code>, <code>expiresAt</code>, <code>state</code> and <code>origin</code>, without an authenticated session. On <code>410</code>, ask the desktop to start a fresh flow.</p>
+<h3 data-hextra-search-id="post-api-qr-status">POST /api/qr/status<span class="hx:absolute hx:-mt-20" id="post-api-qr-status"></span>
+    <a href="#post-api-qr-status" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/qr/status</code>. Initiating Browser JSON and its owner cookie. Example <code>{&quot;id&quot;:&quot;&lt;QR id&gt;&quot;}</code>. Success <code>200</code> returns the transaction presentation and <code>state</code>, for example <code>pending</code> or <code>approved</code>. On <code>410</code>, restart from the initiating browser. Honor <code>429</code> backoff.</p>
+<h3 data-hextra-search-id="post-api-qr-cancel">POST /api/qr/cancel<span class="hx:absolute hx:-mt-20" id="post-api-qr-cancel"></span>
+    <a href="#post-api-qr-cancel" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/qr/cancel</code>. Initiating Browser JSON and its owner cookie. Example <code>{&quot;id&quot;:&quot;&lt;QR id&gt;&quot;}</code>. Success <code>200 {&quot;success&quot;:true}</code> removes the transaction. On <code>410</code>, treat the request as unavailable and create a new one only if needed.</p>
+<h3 data-hextra-search-id="post-api-qr-challenge">POST /api/qr/challenge<span class="hx:absolute hx:-mt-20" id="post-api-qr-challenge"></span>
+    <a href="#post-api-qr-challenge" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/qr/challenge</code>. Phone Browser JSON for a pending QR transaction. Example <code>{&quot;id&quot;:&quot;&lt;QR id&gt;&quot;,&quot;address&quot;:&quot;&lt;Ethereum address&gt;&quot;,&quot;chainId&quot;:1}</code>. Success <code>200</code> returns presentation fields, normalized <code>address</code>, the exact SIWE <code>message</code> and a phone-binding cookie. On <code>410</code> restart on the desktop.</p>
+<h3 data-hextra-search-id="post-api-qr-approve">POST /api/qr/approve<span class="hx:absolute hx:-mt-20" id="post-api-qr-approve"></span>
+    <a href="#post-api-qr-approve" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/qr/approve</code>. Phone Browser JSON and binding cookie. Compare the confirmation before signing. Example <code>{&quot;id&quot;:&quot;&lt;QR id&gt;&quot;,&quot;message&quot;:&quot;&lt;exact SIWE message&gt;&quot;,&quot;signature&quot;:&quot;&lt;wallet signature&gt;&quot;,&quot;confirmation&quot;:&quot;&lt;matching display code&gt;&quot;}</code>. Success <code>200 {&quot;success&quot;:true}</code> marks approval for the original desktop. On <code>401</code> or <code>410</code>, stop and begin a fresh confirmed flow.</p>
+<h3 data-hextra-search-id="post-api-qr-reject">POST /api/qr/reject<span class="hx:absolute hx:-mt-20" id="post-api-qr-reject"></span>
+    <a href="#post-api-qr-reject" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/qr/reject</code>. Phone Browser JSON and the binding cookie. Example <code>{&quot;id&quot;:&quot;&lt;QR id&gt;&quot;}</code>. Success <code>200 {&quot;success&quot;:true}</code> deletes the pending request. A <code>410</code> means the request is already unavailable.</p>
+<h3 data-hextra-search-id="post-api-qr-complete">POST /api/qr/complete<span class="hx:absolute hx:-mt-20" id="post-api-qr-complete"></span>
+    <a href="#post-api-qr-complete" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/qr/complete</code>. Initiating Browser JSON with its owner cookie after approval. Example <code>{&quot;id&quot;:&quot;&lt;QR id&gt;&quot;}</code>. Success <code>200 {&quot;success&quot;:true}</code> redeems the request once and establishes the desktop session. On <code>410</code>, restart. Only the initiating browser can redeem it.</p>
+<h3 data-hextra-search-id="post-api-auth-agent-challenge">POST /api/auth/agent/challenge<span class="hx:absolute hx:-mt-20" id="post-api-auth-agent-challenge"></span>
+    <a href="#post-api-auth-agent-challenge" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/auth/agent/challenge</code>. Enabled Agent JSON for the runtime&rsquo;s wallet. Example <code>{&quot;address&quot;:&quot;&lt;Ethereum address&gt;&quot;,&quot;chainId&quot;:1}</code>. Success <code>200</code> returns the exact SIWE <code>message</code>, <code>address</code>, <code>expiresAt</code> and protected attempt binding. <code>404</code> means disabled. <code>403</code> means untrusted request. Stop on either.</p>
+<h3 data-hextra-search-id="post-api-auth-agent-verify">POST /api/auth/agent/verify<span class="hx:absolute hx:-mt-20" id="post-api-auth-agent-verify"></span>
+    <a href="#post-api-auth-agent-verify" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/auth/agent/verify</code>. Enabled Agent JSON with its attempt cookie. Example <code>{&quot;message&quot;:&quot;&lt;exact agent SIWE message&gt;&quot;,&quot;signature&quot;:&quot;&lt;wallet signature&gt;&quot;}</code>. Success <code>200 {&quot;success&quot;:true,&quot;expires_at&quot;:0}</code> sets the protected agent session, where the real expiry is an epoch timestamp. On <code>401</code>, discard the failed attempt and sign only a fresh challenge.</p>
+<h3 data-hextra-search-id="post-api-auth-agent-logout">POST /api/auth/agent/logout<span class="hx:absolute hx:-mt-20" id="post-api-auth-agent-logout"></span>
+    <a href="#post-api-auth-agent-logout" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/auth/agent/logout</code>. Enabled Agent JSON with a protected agent session cookie. Example <code>{}</code>. Success <code>200 {&quot;success&quot;:true}</code> invalidates the session and its authority. On <code>401</code>, report that the server did not recognize the session. Do not claim a confirmed revocation.</p>
+<h2 data-hextra-search-id="authorization">Authorization<span class="hx:absolute hx:-mt-20" id="authorization"></span>
+    <a href="#authorization" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="get-api-auth-oauth2-authorize">GET /api/auth/oauth2/authorize<span class="hx:absolute hx:-mt-20" id="get-api-auth-oauth2-authorize"></span>
+    <a href="#get-api-auth-oauth2-authorize" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/auth/oauth2/authorize</code>. Browser navigation for a registered relying party, or CLI PKCE using its distinct resource. Example query <code>client_id=&lt;id&gt;&amp;response_type=code&amp;redirect_uri=&lt;encoded URI&gt;&amp;scope=openid&amp;state=&lt;state&gt;&amp;nonce=&lt;nonce&gt;&amp;code_challenge=&lt;S256&gt;&amp;code_challenge_method=S256</code>. The CLI uses <code>client_id=walletgate-cli</code>, loopback <code>/callback</code>, required <code>clients:manage offline_access</code>, optional <code>clients:register</code>, <code>resource=urn:walletgate:management</code>, and optional <code>walletgate_label</code> or <code>walletgate_replace</code>. <code>302</code> leads to the appropriate consent fragment. Correct <code>400</code> parameters before starting again.</p>
+<h3 data-hextra-search-id="post-api-auth-oauth2-authorize">POST /api/auth/oauth2/authorize<span class="hx:absolute hx:-mt-20" id="post-api-auth-oauth2-authorize"></span>
+    <a href="#post-api-auth-oauth2-authorize" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/auth/oauth2/authorize</code>. Relying-party browser Form alternative to GET. Put the same OIDC fields in the form body, with no query or duplicates. Supports <code>prompt=login</code>, <code>consent</code> or <code>none</code>, and integer <code>max_age</code>, subject to normal validation. <code>302</code> leads to <code>/#authorize={id}</code> or a protocol redirect. Invalid scope or body returns <code>400</code>. Delegated PKCE uses GET.</p>
+<h3 data-hextra-search-id="post-api-auth-oauth2-token">POST /api/auth/oauth2/token<span class="hx:absolute hx:-mt-20" id="post-api-auth-oauth2-token"></span>
+    <a href="#post-api-auth-oauth2-token" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/auth/oauth2/token</code>. Form token exchange. Use the matching client authentication and <a href="#token-grant-examples">grant-specific fields</a>. Responses can include <code>access_token</code>, <code>token_type</code>, <code>expires_in</code>, <code>scope</code>, <code>id_token</code> or <code>refresh_token</code> according to grant. Never log credentials. For <code>400 invalid_grant</code> inspect code expiry, original verifier and redirect or restart authorization. For device pending or slow-down, follow the instructed polling interval.</p>
+<h3 data-hextra-search-id="post-api-auth-oauth2-revoke">POST /api/auth/oauth2/revoke<span class="hx:absolute hx:-mt-20" id="post-api-auth-oauth2-revoke"></span>
+    <a href="#post-api-auth-oauth2-revoke" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/auth/oauth2/revoke</code>. Form with <code>token</code> and optional <code>token_type_hint</code>. Authenticate the confidential relying party with its registered client method. The delegated CLI supplies <code>client_id=walletgate-cli</code> and typically the refresh credential. Eligible agent uses <code>client_id=walletgate-agent</code> for its access token. Example <code>token=&lt;credential&gt;&amp;token_type_hint=refresh_token</code>. Successful response <code>200 {}</code>. On failure preserve credentials for retry or use the authorized browser revoke view.</p>
+<h3 data-hextra-search-id="post-api-auth-device-code">POST /api/auth/device/code<span class="hx:absolute hx:-mt-20" id="post-api-auth-device-code"></span>
+    <a href="#post-api-auth-device-code" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/auth/device/code</code>. Unauthenticated delegated CLI Form. Example <code>client_id=walletgate-cli&amp;resource=urn:walletgate:management&amp;scope=clients:manage%20offline_access</code>. Optionally add <code>clients:register</code>, <code>walletgate_label</code> and original <code>walletgate_replace</code>. <code>200</code> returns <code>device_code</code>, <code>user_code</code>, <code>verification_uri</code>, optional <code>verification_uri_complete</code>, <code>expires_in</code> and <code>interval</code>. Show only the public code and URL. <code>400</code> means fix client, resource or scopes.</p>
+<h3 data-hextra-search-id="post-api-management-iat">POST /api/management/iat<span class="hx:absolute hx:-mt-20" id="post-api-management-iat"></span>
+    <a href="#post-api-management-iat" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/management/iat</code>. Delegated Bearer with separate registration consent, or enabled owner Agent Bearer with <code>clients:register</code> and exact validated registration metadata. Example delegated JSON <code>{}</code>. Agent JSON uses the name, redirects, request ID and optional machine profile shown for registration. <code>201</code> returns <code>initial_access_token</code> and <code>expires_at</code>. Limited to one registration. On <code>403</code>, obtain the appropriate explicit authorization. On <code>429</code> honor the wait.</p>
+<h3 data-hextra-search-id="get-api-management-authorizations">GET /api/management/authorizations<span class="hx:absolute hx:-mt-20" id="get-api-management-authorizations"></span>
+    <a href="#get-api-management-authorizations" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/management/authorizations</code>. Browser GET with owner SIWE session. The request has no query or body. The response is <code>200 {&quot;authorizations&quot;:[]}</code> or records with <code>id</code>, <code>label</code>, permissions, registration, creation, last use, expiry and active status. <code>401</code> means restore owner sign-in.</p>
+<h3 data-hextra-search-id="post-api-management-authorizations-id">POST /api/management/authorizations/{id}<span class="hx:absolute hx:-mt-20" id="post-api-management-authorizations-id"></span>
+    <a href="#post-api-management-authorizations-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/management/authorizations/{id}</code>. Browser JSON with owner session and the selected grant ID from the list. Example <code>{}</code>. <code>200 {&quot;revoked&quot;:true}</code> revokes only that grant. On <code>404</code> check the signed-in owner and selected authorization.</p>
+<h3 data-hextra-search-id="get-api-management-machine-authorizations">GET /api/management/machine/authorizations<span class="hx:absolute hx:-mt-20" id="get-api-management-machine-authorizations"></span>
+    <a href="#get-api-management-machine-authorizations" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/management/machine/authorizations</code>. Browser GET for the verified owner. Example <code>200 {&quot;address&quot;:&quot;&lt;owner&gt;&quot;,&quot;clients&quot;:[]}</code>. Entries include <code>clientId</code>, <code>name</code>, <code>operations</code>, <code>revision</code> and a session-bound <code>review</code>. A <code>needsLogin</code> response requires wallet sign-in.</p>
+<h3 data-hextra-search-id="post-api-management-machine-authorizations-id">POST /api/management/machine/authorizations/{id}<span class="hx:absolute hx:-mt-20" id="post-api-management-machine-authorizations-id"></span>
+    <a href="#post-api-management-machine-authorizations-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/management/machine/authorizations/{id}</code>. Browser JSON for the same owner and reviewed client ID. Example <code>{&quot;operations&quot;:[&quot;read&quot;],&quot;revision&quot;:1,&quot;review&quot;:&quot;&lt;review handle&gt;&quot;}</code>. <code>200 {&quot;saved&quot;:true}</code> changes the approved set. An empty set revokes self-management. On <code>409</code>, reload the current permissions and review again.</p>
+<h3 data-hextra-search-id="get-api-authorization-id">GET /api/authorization/{id}<span class="hx:absolute hx:-mt-20" id="get-api-authorization-id"></span>
+    <a href="#get-api-authorization-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/authorization/{id}</code>. Browser GET with the original authorization binding and sign-in cookie. No body. <code>200</code> returns <code>clientId</code>, name, verified address, <code>scopes</code> and expiry, or <code>needsLogin</code>/<code>fresh</code>. A <code>403</code>/<code>410</code> requires restarting from the relying party in the correct browser.</p>
+<h3 data-hextra-search-id="post-api-authorization-id">POST /api/authorization/{id}<span class="hx:absolute hx:-mt-20" id="post-api-authorization-id"></span>
+    <a href="#post-api-authorization-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/authorization/{id}</code>. Browser JSON after the same session reviewed consent. Example <code>{&quot;accept&quot;:true}</code> or <code>false</code> for denial. <code>200</code> returns a redirect result with a validated callback URL. Apply state verification on callback. On <code>409</code> review the current session. On <code>410</code> start again.</p>
+<h3 data-hextra-search-id="get-api-management-approval-id">GET /api/management/approval/{id}<span class="hx:absolute hx:-mt-20" id="get-api-management-approval-id"></span>
+    <a href="#get-api-management-approval-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/management/approval/{id}</code>. Browser GET with login binding and verified owner session. No body. <code>200</code> returns requester label, expiry, address, available clients, registration availability and optional replacement, or <code>needsLogin</code>. <code>403</code>/<code>410</code> means use the originating browser or start a new CLI login.</p>
+<h3 data-hextra-search-id="post-api-management-approval-id">POST /api/management/approval/{id}<span class="hx:absolute hx:-mt-20" id="post-api-management-approval-id"></span>
+    <a href="#post-api-management-approval-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/management/approval/{id}</code>. Browser JSON with the reviewed owner session and CLI binding. Example <code>{&quot;accept&quot;:true,&quot;registration&quot;:false,&quot;permissions&quot;:{&quot;example-client-id&quot;:[&quot;read&quot;]}}</code>. <code>200</code> returns the callback redirect. Refusal returns an OAuth error callback. On <code>400</code> review the owner-approved selection, <code>409</code> review again, or <code>410</code> start over.</p>
+<h3 data-hextra-search-id="get-api-management-machine-approval-id">GET /api/management/machine/approval/{id}<span class="hx:absolute hx:-mt-20" id="get-api-management-machine-approval-id"></span>
+    <a href="#get-api-management-machine-approval-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/management/machine/approval/{id}</code>. Browser GET with the verified owner. <code>200</code> returns reviewed <code>input</code>, <code>address</code>, requester and expiry, or <code>needsLogin</code>. On <code>404</code>, check owner and expiry and start again if appropriate.</p>
+<h3 data-hextra-search-id="post-api-management-machine-approval-id">POST /api/management/machine/approval/{id}<span class="hx:absolute hx:-mt-20" id="post-api-management-machine-approval-id"></span>
+    <a href="#post-api-management-machine-approval-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/management/machine/approval/{id}</code>. Browser JSON with the reviewed session. Example <code>{&quot;accept&quot;:true,&quot;operations&quot;:[&quot;read&quot;]}</code> using only operations from the request. <code>200 {&quot;approved&quot;:true}</code> records approval. <code>401</code> requires sign-in. <code>409</code> requires a fresh review.</p>
+<h3 data-hextra-search-id="get-api-management-device-session">GET /api/management/device/session<span class="hx:absolute hx:-mt-20" id="get-api-management-device-session"></span>
+    <a href="#get-api-management-device-session" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/management/device/session</code>. Browser GET from <code>/device</code>. No arguments. Sample response <code>200 {&quot;needsLogin&quot;:true}</code>. Sign in at the same origin before reviewing a code.</p>
+<h3 data-hextra-search-id="post-api-management-device">POST /api/management/device<span class="hx:absolute hx:-mt-20" id="post-api-management-device"></span>
+    <a href="#post-api-management-device" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/management/device</code>. Browser JSON with a verified session. Review <code>{&quot;action&quot;:&quot;review&quot;,&quot;user_code&quot;:&quot;&lt;display code&gt;&quot;}</code> to receive the request label, owner, available clients and expiry. Decide with <code>{&quot;action&quot;:&quot;decide&quot;,&quot;user_code&quot;:&quot;&lt;display code&gt;&quot;,&quot;accept&quot;:true,&quot;offline&quot;:true,&quot;confirmed&quot;:true,&quot;registration&quot;:false,&quot;permissions&quot;:{}}</code>. Chosen per-app permissions can be supplied. <code>200</code> returns approval and status message. <code>{&quot;action&quot;:&quot;release&quot;,&quot;user_code&quot;:&quot;&lt;display code&gt;&quot;}</code> releases a review where eligible. A <code>409</code> requires review, <code>410</code> restart, and <code>429</code> requires waiting.</p>
+<h3 data-hextra-search-id="token-grant-examples">Token grant examples<span class="hx:absolute hx:-mt-20" id="token-grant-examples"></span>
+    <a href="#token-grant-examples" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Each row is an example Form request to <code>POST /api/auth/oauth2/token</code>. Angle brackets are placeholders. The configured identity service issues tokens only after the relevant grant and client checks.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Grant</th>
+					<th>Caller and example form</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>OIDC Authorization Code</td>
+					<td>Confidential client authentication, normally Basic. <code>grant_type=authorization_code&amp;code=&lt;code&gt;&amp;redirect_uri=&lt;exact registered URI&gt;&amp;code_verifier=&lt;original verifier&gt;</code>. With <code>openid</code>, verify the returned ID token. With approved <code>offline_access</code>, keep the new refresh credential protected.</td>
+			</tr>
+			<tr>
+					<td>Delegated Authorization Code</td>
+					<td>CLI public client. <code>grant_type=authorization_code&amp;client_id=walletgate-cli&amp;resource=urn:walletgate:management&amp;code=&lt;code&gt;&amp;redirect_uri=&lt;original loopback callback&gt;&amp;code_verifier=&lt;verifier&gt;</code>. Returns delegated credentials and grant metadata after approval.</td>
+			</tr>
+			<tr>
+					<td>Refresh Token</td>
+					<td>Authenticate as the original client. <code>grant_type=refresh_token&amp;refresh_token=&lt;current refresh credential&gt;</code>. The delegated CLI also sends its <code>client_id</code> and <code>resource=urn:walletgate:management</code>. Never widen scope or replay a consumed token.</td>
+			</tr>
+			<tr>
+					<td>Device Authorization</td>
+					<td>CLI public client. <code>grant_type=urn:ietf:params:oauth:grant-type:device_code&amp;client_id=walletgate-cli&amp;device_code=&lt;confidential code&gt;&amp;resource=urn:walletgate:management</code>. Poll only at the authorized interval and handle denial or expiry without persisting new credentials.</td>
+			</tr>
+			<tr>
+					<td>Client Credentials</td>
+					<td>Authenticate with the approved method. <code>grant_type=client_credentials&amp;resource=urn:walletgate:self-management&amp;scope=clients:read</code>. For <code>client_secret_post</code> include <code>client_id</code> and <code>client_secret</code> in the form. For <code>private_key_jwt</code> use <code>client_id</code>, <code>client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer</code> and the approved <code>client_assertion</code> bound to this token endpoint. Use an established client library.</td>
+			</tr>
+			<tr>
+					<td>Agent Wallet Session</td>
+					<td>Enabled agent uses its protected agent session cookie, exact origin, <code>X-Walletgate-Agent: 1</code> and Form. <code>grant_type=urn:walletgate:oauth:grant-type:wallet-session&amp;client_id=walletgate-agent&amp;resource=urn:walletgate:agent-management&amp;scope=clients:read</code>. Never send a password or client secret for this public runtime.</td>
+			</tr>
+	</tbody>
+</table>
+<h2 data-hextra-search-id="application-management">Application Management<span class="hx:absolute hx:-mt-20" id="application-management"></span>
+    <a href="#application-management" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="get-api-applications">GET /api/applications<span class="hx:absolute hx:-mt-20" id="get-api-applications"></span>
+    <a href="#get-api-applications" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/applications</code>. Authorized Agent or delegated Bearer. The former needs <code>clients:read</code>. The latter needs the management grant and approved read targets. No query or body. Sample <code>200 {&quot;applications&quot;:[{&quot;clientId&quot;:&quot;example-client-id&quot;,&quot;name&quot;:&quot;Demo&quot;}]}</code> or an empty list. Wrong token returns <code>401</code>. Machine credentials cannot list.</p>
+<h3 data-hextra-search-id="post-api-applications">POST /api/applications<span class="hx:absolute hx:-mt-20" id="post-api-applications"></span>
+    <a href="#post-api-applications" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/applications</code>. Bearer IAT with explicit registration authority and JSON. Example <code>{&quot;name&quot;:&quot;Demo&quot;,&quot;redirectUris&quot;:[&quot;https://example.test/callback&quot;],&quot;requestId&quot;:&quot;123e4567-e89b-42d3-a456-426614174000&quot;}</code>. Add the reviewed <code>machine</code> fields below when applicable. <code>201</code> includes <code>application</code>, <code>replayed</code> and a one-time <code>clientSecret</code> if issued. A reconciled response exposes public metadata only. On <code>401</code> obtain authorized IAT. On an ambiguous result retry only the original ID and metadata.</p>
+<h3 data-hextra-search-id="get-api-applications-client-id">GET /api/applications/{client_id}<span class="hx:absolute hx:-mt-20" id="get-api-applications-client-id"></span>
+    <a href="#get-api-applications-client-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/applications/{client_id}</code>. Bearer for this exact authorized ID. Agent <code>clients:read</code>, delegated read on target or machine self-read. Example <code>200 {&quot;application&quot;:{&quot;clientId&quot;:&quot;example-client-id&quot;,&quot;name&quot;:&quot;Demo&quot;,&quot;redirectUris&quot;:[&quot;https://example.test/callback&quot;]}}</code>. <code>404</code> hides a missing or unauthorized app. Check owner, target and grant.</p>
+<h3 data-hextra-search-id="patch-api-applications-client-id">PATCH /api/applications/{client_id}<span class="hx:absolute hx:-mt-20" id="patch-api-applications-client-id"></span>
+    <a href="#patch-api-applications-client-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>PATCH /api/applications/{client_id}</code>. Application write with authorized Bearer, JSON and <code>clients:update</code> or delegated target update. Machine can update only its own approved application. Example <code>{&quot;name&quot;:&quot;Demo&quot;,&quot;redirectUris&quot;:[&quot;https://example.test/new-callback&quot;]}</code> replaces the complete set. <code>200 {&quot;clientId&quot;:&quot;example-client-id&quot;,&quot;outcome&quot;:&quot;updated&quot;}</code>. On <code>404</code> verify authorization. On uncertainty perform an authorized GET.</p>
+<h3 data-hextra-search-id="delete-api-applications-client-id">DELETE /api/applications/{client_id}<span class="hx:absolute hx:-mt-20" id="delete-api-applications-client-id"></span>
+    <a href="#delete-api-applications-client-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>DELETE /api/applications/{client_id}</code>. Authorized Bearer with delete permission and <code>X-Walletgate-Confirm-Delete: &lt;same client ID&gt;</code> after explicit confirmation. No body. Example <code>200 {&quot;clientId&quot;:&quot;example-client-id&quot;,&quot;outcome&quot;:&quot;deleted&quot;}</code>. Applies only to the authorized exact owned or machine self-target. On <code>400</code>/<code>404</code>, check confirmation and grant. Verify ambiguous results by an authorized read.</p>
+<h3 data-hextra-search-id="post-api-management-machine-registrations">POST /api/management/machine/registrations<span class="hx:absolute hx:-mt-20" id="post-api-management-machine-registrations"></span>
+    <a href="#post-api-management-machine-registrations" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/management/machine/registrations</code>. Delegated Bearer with registration consent and validated registration JSON including <code>machine</code>. Example registration fields below. <code>201</code> returns <code>id</code>, <code>approval_url</code> for <code>/#machine={id}</code> and <code>expires_at</code>. Give the human the generated link. <code>403</code> means consent is missing. <code>429</code> means wait.</p>
+<h3 data-hextra-search-id="get-api-management-machine-registrations-id">GET /api/management/machine/registrations/{id}<span class="hx:absolute hx:-mt-20" id="get-api-management-machine-registrations-id"></span>
+    <a href="#get-api-management-machine-registrations-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>GET /api/management/machine/registrations/{id}</code>. Delegated Bearer for the initiating grant. No body and exact transaction ID. Sample <code>200 {&quot;status&quot;:&quot;pending&quot;,&quot;expires_at&quot;:0}</code> with the actual epoch expiry. On <code>404</code>, verify the original grant and expiry before restarting.</p>
+<h3 data-hextra-search-id="post-api-management-machine-registrations-id">POST /api/management/machine/registrations/{id}<span class="hx:absolute hx:-mt-20" id="post-api-management-machine-registrations-id"></span>
+    <a href="#post-api-management-machine-registrations-id" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>POST /api/management/machine/registrations/{id}</code>. JSON with the same delegated registration grant after approved review. Example <code>{}</code>. <code>201</code> returns the protected <code>initial_access_token</code> and <code>expires_at</code>. On <code>409</code>, confirm the transaction is approved and the IAT was not already issued. On <code>404</code>, check the original grant and expiry.</p>
+<h3 data-hextra-search-id="registration-fields">Registration fields and machine profile<span class="hx:absolute hx:-mt-20" id="registration-fields"></span>
+    <a href="#registration-fields" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>A registration uses a trimmed display <code>name</code> of 1–100 characters, the full <code>redirectUris</code> array and a stable UUID <code>requestId</code>. OIDC requires 1–10 distinct exact HTTPS redirects, each at most 2,048 characters, on non-loopback hosts. They cannot contain credentials, fragments or wildcards. For self-management, include machine fields like <code>{&quot;machine&quot;:{&quot;authMethod&quot;:&quot;client_secret_basic&quot;,&quot;operations&quot;:[&quot;read&quot;],&quot;oidc&quot;:true}}</code> alongside the registration. Use <code>client_secret_post</code> or <code>private_key_jwt</code> only when approved. With <code>private_key_jwt</code>, include the validated inline public <code>jwks</code> with 1–5 keys. For machine-only registrations set <code>oidc</code> to false and use an empty redirect set. A delegated machine registration needs a human-approved request before IAT issuance. For an enabled agent, the IAT is bound to the owner and exact metadata. Keep the stable request ID for reconciliation.</p>
+
+    </div>
+<p class="walletauth-formats"><a href="/api/index.md">View Markdown</a> · <a href="/llms.txt">Agent index</a></p>
+
+  </article>
+</main>
+
+
+      <footer class="hextra-footer hx:bg-gray-100 hx:pb-[env(safe-area-inset-bottom)] hx:dark:bg-neutral-900 hx:print:bg-transparent"><div class="hextra-custom-footer hextra-max-footer-width hx:mx-auto hx:pl-[max(env(safe-area-inset-left),1.5rem)] hx:pr-[max(env(safe-area-inset-right),1.5rem)] hx:text-gray-600 hx:dark:text-gray-400"></div></footer>
+    
+    <dialog
+    id="hextra-search-dialog"
+    class="hextra-search-dialog"
+    aria-label="Search..."
+  >
+    <div class="hextra-search">
+      <div class="hextra-search-input-wrapper"><svg class="hextra-search-input-icon" focusable="false" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg><input
+          class="hextra-search-input"
+          type="search"
+          role="combobox"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="Search..."
+          aria-label="Search..."
+          aria-controls="hextra-search-results"
+          aria-expanded="false"
+        /><button
+          type="button"
+          class="hextra-search-input-kbd"
+          data-search-close
+          aria-label="Close"
+        >ESC</button>
+      </div>
+      <div class="hextra-search-results-viewport" data-search-viewport>
+        <div class="hextra-search-results-inner hextra-scrollbar" data-search-inner>
+          <ul
+            id="hextra-search-results"
+            class="hextra-search-results"
+            role="listbox"
+            aria-label="Search results"
+          ></ul>
+          <div class="hextra-search-empty" data-search-empty hidden>No results found.</div>
+        </div>
+      </div>
+      <div class="hextra-search-status hx:sr-only" aria-live="polite" role="status"></div>
+    </div>
+  </dialog>
+    <script defer src="/js/main.min.5c357b01a945303dbe708ab57bbba3bc1fe1e0767227bad15b30200bff620b63.js" integrity="sha256-XDV7AalFMD2&#43;cIq1e7ujvB/h4HZyJ7rRWzAgC/9iC2M="></script>
+<script defer src="/js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js" integrity="sha256-Qz6UGopXPruZMfwW/HUmara5P1aawvtPPcZoguBBb0w=" crossorigin="anonymous"></script><script defer src="/en.search.min.4c9b2fc75692ba2d0cec141840fba7a5ec3ae27655fd40e960542eba9f83f5b3.js" integrity="sha256-TJsvx1aSui0M7BQYQPunpew64nZV/UDpYFQuup&#43;D9bM="></script>
+    <script defer src="/en.search-dialog.min.fda123910557b5b3a328696105af51f85abc3cfc6784387c49b11b5b857b256f.js" integrity="sha256-/aEjkQVXtbOjKGlhBa9R&#43;Fq8PPxnhDh8SbEbW4V7JW8="></script>
+  </body>
+</html>

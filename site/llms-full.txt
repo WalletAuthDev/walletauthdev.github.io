@@ -1,71 +1,537 @@
 # WalletAuth public knowledge
 
-# Persistent agent identity
+# API
 
-[Preferred HTML](https://walletauth.dev/capabilities/agent-identity/)
+[Preferred HTML](https://walletauth.dev/api/)
 
 
-An Ethereum wallet can provide a persistent agent identity across eligible WalletAuth issuers. Wallet control is local and identity alone grants no operation. Follow the [identity task](https://walletauth.dev/tasks/identity/) and check [issuer eligibility](https://walletauth.dev/tasks/evaluate/).
+Use this reference for an integration that talks to a trusted WalletAuth deployment. For a code sample, start with [OIDC sign-in](#oidc-sign-in). For application reads, see [GET /api/applications](#get-api-applications).
+
+## Origins and callers {#origins}
+
+| Address | Purpose |
+| --- | --- |
+| `https://walletauth.dev/api/` | Public documentation on the official website. No credential-bearing requests belong here. |
+| `https://id.walletauth.dev` | Proposed hosted identity origin for browser sign-in, OAuth and application management. Live availability is pending production verification. |
+| `https://id.walletauth.dev/api/auth` | The proposed deployment's exact OIDC issuer, with the path and no trailing slash. |
+| `https://id.walletauth.dev/api/` | Existing API prefix. The application collection URL is `https://id.walletauth.dev/api/applications`. |
+
+For a self-hosted deployment, use its configured origin and append `/api/auth` for the exact issuer. The API prefix grants no authority and is never the issuer or token audience. Verify metadata anonymously and require the exact issuer and corresponding endpoint URLs before credential-bearing requests. Identity creation is local to the wallet runtime. A wallet address is a user subject after verified SIWE. A machine token's `sub` is its client ID and can apply only to that registration.
+
+Use the matching installed WalletAuth CLI in a Linux runtime. The operator enables autonomous management on a freshly initialized development or test WalletAuth deployment.
+
+### Browser views {#browser-views}
+
+| Service-supplied link | Human action |
+| --- | --- |
+| `/` | Sign in with the selected Ethereum wallet. |
+| `/#authorize={id}` | Review and decide OIDC authorization. |
+| `/#cli={id}` | Grant or deny delegated CLI permissions. |
+| `/#machine={id}` | Review the specific machine registration and operations. |
+| `/#approve={id}` | Approve QR sign-in on a second device after comparing the confirmation. |
+| `/device` | Match the CLI code, sign in, review permissions and decide access. |
+
+Fragment views are served by the root page. Follow the transaction link returned by the identity service. The browser submits decisions with the bound session. Loading a link alone cannot authorize an operation.
+
+### Request conventions {#request-conventions}
+
+Paths below are relative to the trusted identity origin, written as `$TRUSTED_ORIGIN` in shell examples. Identifiers such as `{id}` and `{client_id}` must come from your own verified transaction or authorized metadata. Fields in angle brackets are redacted values. Examples are transport illustrations and never execute on this site.
+
+`Browser GET` uses the current first-party Secure/HttpOnly cookies where applicable. `Browser JSON` adds the exact `Origin` header and `Content-Type: application/json`. Never export the cookies to automation. `Agent JSON` is for the enabled local or test runtime with those same-origin headers, `X-Walletgate-Agent: 1` and its own protected cookies. `Form` means `Content-Type: application/x-www-form-urlencoded` on a protocol POST. `Bearer` means `Authorization: Bearer <authorized access token>` from that caller. Application write requests with a JSON body use `Content-Type: application/json`. Send `Accept: application/json` for JSON responses. Authorization can redirect the browser instead. Response samples omit credentials and nonessential fields.
+
+### OIDC sign-in {#oidc-sign-in}
+
+1. Register the relying party using an authorized IAT and exact HTTPS callback. The confidential client stores its own credential server-side. An OIDC sign-in authenticates a person to that client and does not give the relying party application-management access.
+2. Read [discovery](#get-api-auth-well-known-openid-configuration). Confirm its `issuer`, `authorization_endpoint`, `token_endpoint`, `jwks_uri`, `userinfo_endpoint` and `revocation_endpoint` against the expected identity origin. Keep the issuer exact across restarts.
+3. Generate fresh state, a nonce and a PKCE verifier using your OIDC client library. Compute an S256 code challenge. Redirect the user's browser to [authorize](#get-api-auth-oauth2-authorize) with `client_id`, exact `redirect_uri`, `response_type=code`, `scope=openid`, `state`, `nonce`, `code_challenge` and `code_challenge_method=S256`. Add `offline_access` only when continued access is required. The user authenticates and reviews consent at the service-supplied link.
+4. At your callback, validate the returned state. On denial, stop. On success exchange the one-time code using the same redirect URI and original PKCE verifier with [token](#post-api-auth-oauth2-token). Authenticate as the registered client. With your OIDC library and the advertised JWKS, verify the ID token signature, exact issuer, expected audience, expiry and nonce. The canonical user subject is the verified lowercase Ethereum address.
+5. To read management data, obtain a separate owner or delegated grant with the correct read permission. A relying-party token cannot list applications. With an authorized management token, call [GET /api/applications](#get-api-applications) then read the permitted [item](#get-api-applications-client-id). A read-only grant cannot change the application, a second wallet cannot access the first wallet's application, and a machine can read at most its approved self-registration via the item route.
+
+### Protocols and lifetimes {#protocols}
+
+| Grant and caller | Audience or boundary | Lifetime and renewal |
+| --- | --- | --- |
+| Authorization Code + PKCE, confidential relying party | `openid` and optional `offline_access` | Code lasts 60 seconds. ID and access tokens last up to 15 minutes. Approved refresh rotates within one seven-day absolute family limit. |
+| Authorization Code + PKCE, delegated CLI | `urn:walletgate:management` and approved targets | Access lasts up to 15 minutes. Refresh rotates, with seven days of inactivity and a 30-day maximum grant lifetime. |
+| Device Authorization, delegated CLI | `urn:walletgate:management`, same approved targets | Device request lasts five minutes. Honor its interval and `slow_down` response. The approved grant follows the delegated token limits. |
+| Client Credentials, machine | `urn:walletgate:self-management`, own client ID and selected operation | Fifteen-minute access token, no refresh or ID token. Permission changes control future issuance. Existing tokens retain their issued permissions until expiry or deletion of the registration. |
+| Wallet Session, enabled autonomous runtime | `urn:walletgate:agent-management`, wallet owner and approved scope | Access lasts up to 15 minutes and cannot outlive its session. No refresh token. Reuse the trusted session or sign in again when authorized. |
+
+A replayed rotating refresh credential can invalidate the affected family. Serialize refresh, keep only the latest successful credential and reauthorize if rotation cannot be confirmed. Revocation affects the related family, grant or token within that caller's authority. Browser logout and OAuth revocation are distinct.
+
+### Security and permissions {#security}
+
+Treat approval URLs as interaction handles rather than credentials. Preserve callback URI, browser transaction, state, verifier, issuer and user bindings. Store secrets only with the relying-party service or protected CLI state. Machine requests use approved self-operations. Owner/agent scopes such as `clients:read` and `clients:update` are separate. A delegated management token also needs the per-application permission behind that grant. Registration needs a valid single-use IAT. Confirm issuer, exact target and the irreversible intent before deletion.
+
+### Errors and recovery {#errors}
+
+`400` indicates invalid input, scope, grant or selection. `401` indicates a missing or expired credential or an invalid proof. `403` is an origin, session binding or authority denial. `404` can hide a foreign or unauthorized target. `409` means the interaction, request or authorization changed. Reload or reconcile. `410` means a transaction expired or was consumed. For `429` observe `Retry-After`. For `5xx` check service state and reconcile ambiguous writes. Retry registration only with the same stable request ID and identical metadata. A lost one-time secret cannot be recovered by replay.
+
+## Operation index {#operation-index}
+
+**Identity** · [GET /api/auth/.well-known/openid-configuration](#get-api-auth-well-known-openid-configuration) · [GET /api/auth/oauth2/userinfo](#get-api-auth-oauth2-userinfo) · [POST /api/auth/oauth2/userinfo](#post-api-auth-oauth2-userinfo) · [GET /api/auth/jwks](#get-api-auth-jwks)
+
+**Authentication** · [POST /api/challenge](#post-api-challenge) · [POST /api/verify](#post-api-verify) · [POST /api/logout](#post-api-logout) · [GET /api/session](#get-api-session) · [POST /api/wallet-rpc](#post-api-wallet-rpc) · [POST /api/qr/create](#post-api-qr-create) · [POST /api/qr/inspect](#post-api-qr-inspect) · [POST /api/qr/status](#post-api-qr-status) · [POST /api/qr/cancel](#post-api-qr-cancel) · [POST /api/qr/challenge](#post-api-qr-challenge) · [POST /api/qr/approve](#post-api-qr-approve) · [POST /api/qr/reject](#post-api-qr-reject) · [POST /api/qr/complete](#post-api-qr-complete) · [POST /api/auth/agent/challenge](#post-api-auth-agent-challenge) · [POST /api/auth/agent/verify](#post-api-auth-agent-verify) · [POST /api/auth/agent/logout](#post-api-auth-agent-logout)
+
+**Authorization** · [GET /api/auth/oauth2/authorize](#get-api-auth-oauth2-authorize) · [POST /api/auth/oauth2/authorize](#post-api-auth-oauth2-authorize) · [POST /api/auth/oauth2/token](#post-api-auth-oauth2-token) · [POST /api/auth/oauth2/revoke](#post-api-auth-oauth2-revoke) · [POST /api/auth/device/code](#post-api-auth-device-code) · [POST /api/management/iat](#post-api-management-iat) · [GET /api/management/authorizations](#get-api-management-authorizations) · [POST /api/management/authorizations/{id}](#post-api-management-authorizations-id) · [GET /api/management/machine/authorizations](#get-api-management-machine-authorizations) · [POST /api/management/machine/authorizations/{id}](#post-api-management-machine-authorizations-id) · [GET /api/authorization/{id}](#get-api-authorization-id) · [POST /api/authorization/{id}](#post-api-authorization-id) · [GET /api/management/approval/{id}](#get-api-management-approval-id) · [POST /api/management/approval/{id}](#post-api-management-approval-id) · [GET /api/management/machine/approval/{id}](#get-api-management-machine-approval-id) · [POST /api/management/machine/approval/{id}](#post-api-management-machine-approval-id) · [GET /api/management/device/session](#get-api-management-device-session) · [POST /api/management/device](#post-api-management-device)
+
+**Application Management** · [GET /api/applications](#get-api-applications) · [POST /api/applications](#post-api-applications) · [GET /api/applications/{client_id}](#get-api-applications-client-id) · [PATCH /api/applications/{client_id}](#patch-api-applications-client-id) · [DELETE /api/applications/{client_id}](#delete-api-applications-client-id) · [POST /api/management/machine/registrations](#post-api-management-machine-registrations) · [GET /api/management/machine/registrations/{id}](#get-api-management-machine-registrations-id) · [POST /api/management/machine/registrations/{id}](#post-api-management-machine-registrations-id)
+
+## Identity {#identity}
+
+### GET /api/auth/.well-known/openid-configuration {#get-api-auth-well-known-openid-configuration}
+
+`GET /api/auth/.well-known/openid-configuration`. Anonymous JSON. Discover the exact issuer and authorization, token, UserInfo, revocation, JWKS and device URLs. No parameters. Sample response `200 {"issuer":"https://id.walletauth.dev/api/auth"}` with endpoint and grant metadata. Reject a mismatch before sending credentials.
+
+### GET /api/auth/oauth2/userinfo {#get-api-auth-oauth2-userinfo}
+
+`GET /api/auth/oauth2/userinfo`. Relying-party Bearer with an active `openid` access token. No body or query. Sample response `200 {"sub":"<verified lowercase wallet address>"}`. An expired, revoked or unrelated token returns `401`. Renew within the authorized flow.
+
+### POST /api/auth/oauth2/userinfo {#post-api-auth-oauth2-userinfo}
+
+`POST /api/auth/oauth2/userinfo`. Relying-party Bearer and optional empty form. For a nonempty body use Form without duplicate keys. Sample request body is empty. Example response `200 {"sub":"<verified lowercase wallet address>"}`. Correct `400` form errors and renew after `401`.
+
+### GET /api/auth/jwks {#get-api-auth-jwks}
+
+`GET /api/auth/jwks`. Anonymous JSON. No arguments. Sample response `200 {"keys":[{"kty":"RSA","alg":"RS256","kid":"<key id>"}]}` with public key parameters. Reload once for an unknown `kid` and fail verification if it is absent.
+
+## Authentication {#authentication}
+
+### POST /api/challenge {#post-api-challenge}
+
+`POST /api/challenge`. Browser JSON, start SIWE for the selected wallet. Example `{"address":"<Ethereum address>","chainId":1}`. Success `200` returns `message`, `address`, `expiresAt` and a protected attempt cookie. On `400` correct the address or chain and request a fresh challenge.
+
+### POST /api/verify {#post-api-verify}
+
+`POST /api/verify`. Browser JSON with the attempt cookie from `/api/challenge`. Example `{"message":"<exact SIWE message>","signature":"<wallet signature>"}`. Success `200 {"success":true}` establishes the browser session. On `401` review and sign a fresh challenge at the intended domain.
+
+### POST /api/logout {#post-api-logout}
+
+`POST /api/logout`. Browser JSON with the current session. Example `{}`. Success `200 {"success":true}` clears browser session cookies. On `400` report failure. An agent session uses its own logout route.
+
+### GET /api/session {#get-api-session}
+
+`GET /api/session`. Browser GET with the current session. No body. Example `200 {"address":"<verified wallet address>"}`. A `401` means sign in through the browser on the intended origin.
+
+### POST /api/wallet-rpc {#post-api-wallet-rpc}
+
+`POST /api/wallet-rpc`. Browser JSON on the trusted origin, for `eth_chainId` only. Example `{"method":"eth_chainId","params":[]}`. Success `200 {"result":"0x1"}`. `400` rejects other RPC methods, `503` means no configured RPC, and `502` means unavailable or wrong network. Ask the operator to check its Ethereum Mainnet provider.
+
+### POST /api/qr/create {#post-api-qr-create}
+
+`POST /api/qr/create`. Browser JSON initiating a QR flow. Example `{}`. Success `200` returns `id`, confirmation, `expiresAt`, `state`, `origin` and `approvalUrl` with `/#approve={id}`. It binds the request to the initiating browser and replaces its older request. On `429`, wait and restart.
+
+### POST /api/qr/inspect {#post-api-qr-inspect}
+
+`POST /api/qr/inspect`. Phone Browser JSON. Example `{"id":"<QR id>"}`. Success `200` returns the transaction's `id`, `confirmation`, `expiresAt`, `state` and `origin`, without an authenticated session. On `410`, ask the desktop to start a fresh flow.
+
+### POST /api/qr/status {#post-api-qr-status}
+
+`POST /api/qr/status`. Initiating Browser JSON and its owner cookie. Example `{"id":"<QR id>"}`. Success `200` returns the transaction presentation and `state`, for example `pending` or `approved`. On `410`, restart from the initiating browser. Honor `429` backoff.
+
+### POST /api/qr/cancel {#post-api-qr-cancel}
+
+`POST /api/qr/cancel`. Initiating Browser JSON and its owner cookie. Example `{"id":"<QR id>"}`. Success `200 {"success":true}` removes the transaction. On `410`, treat the request as unavailable and create a new one only if needed.
+
+### POST /api/qr/challenge {#post-api-qr-challenge}
+
+`POST /api/qr/challenge`. Phone Browser JSON for a pending QR transaction. Example `{"id":"<QR id>","address":"<Ethereum address>","chainId":1}`. Success `200` returns presentation fields, normalized `address`, the exact SIWE `message` and a phone-binding cookie. On `410` restart on the desktop.
+
+### POST /api/qr/approve {#post-api-qr-approve}
+
+`POST /api/qr/approve`. Phone Browser JSON and binding cookie. Compare the confirmation before signing. Example `{"id":"<QR id>","message":"<exact SIWE message>","signature":"<wallet signature>","confirmation":"<matching display code>"}`. Success `200 {"success":true}` marks approval for the original desktop. On `401` or `410`, stop and begin a fresh confirmed flow.
+
+### POST /api/qr/reject {#post-api-qr-reject}
+
+`POST /api/qr/reject`. Phone Browser JSON and the binding cookie. Example `{"id":"<QR id>"}`. Success `200 {"success":true}` deletes the pending request. A `410` means the request is already unavailable.
+
+### POST /api/qr/complete {#post-api-qr-complete}
+
+`POST /api/qr/complete`. Initiating Browser JSON with its owner cookie after approval. Example `{"id":"<QR id>"}`. Success `200 {"success":true}` redeems the request once and establishes the desktop session. On `410`, restart. Only the initiating browser can redeem it.
+
+### POST /api/auth/agent/challenge {#post-api-auth-agent-challenge}
+
+`POST /api/auth/agent/challenge`. Enabled Agent JSON for the runtime's wallet. Example `{"address":"<Ethereum address>","chainId":1}`. Success `200` returns the exact SIWE `message`, `address`, `expiresAt` and protected attempt binding. `404` means disabled. `403` means untrusted request. Stop on either.
+
+### POST /api/auth/agent/verify {#post-api-auth-agent-verify}
+
+`POST /api/auth/agent/verify`. Enabled Agent JSON with its attempt cookie. Example `{"message":"<exact agent SIWE message>","signature":"<wallet signature>"}`. Success `200 {"success":true,"expires_at":0}` sets the protected agent session, where the real expiry is an epoch timestamp. On `401`, discard the failed attempt and sign only a fresh challenge.
+
+### POST /api/auth/agent/logout {#post-api-auth-agent-logout}
+
+`POST /api/auth/agent/logout`. Enabled Agent JSON with a protected agent session cookie. Example `{}`. Success `200 {"success":true}` invalidates the session and its authority. On `401`, report that the server did not recognize the session. Do not claim a confirmed revocation.
+
+## Authorization {#authorization}
+
+### GET /api/auth/oauth2/authorize {#get-api-auth-oauth2-authorize}
+
+`GET /api/auth/oauth2/authorize`. Browser navigation for a registered relying party, or CLI PKCE using its distinct resource. Example query `client_id=<id>&response_type=code&redirect_uri=<encoded URI>&scope=openid&state=<state>&nonce=<nonce>&code_challenge=<S256>&code_challenge_method=S256`. The CLI uses `client_id=walletgate-cli`, loopback `/callback`, required `clients:manage offline_access`, optional `clients:register`, `resource=urn:walletgate:management`, and optional `walletgate_label` or `walletgate_replace`. `302` leads to the appropriate consent fragment. Correct `400` parameters before starting again.
+
+### POST /api/auth/oauth2/authorize {#post-api-auth-oauth2-authorize}
+
+`POST /api/auth/oauth2/authorize`. Relying-party browser Form alternative to GET. Put the same OIDC fields in the form body, with no query or duplicates. Supports `prompt=login`, `consent` or `none`, and integer `max_age`, subject to normal validation. `302` leads to `/#authorize={id}` or a protocol redirect. Invalid scope or body returns `400`. Delegated PKCE uses GET.
+
+### POST /api/auth/oauth2/token {#post-api-auth-oauth2-token}
+
+`POST /api/auth/oauth2/token`. Form token exchange. Use the matching client authentication and [grant-specific fields](#token-grant-examples). Responses can include `access_token`, `token_type`, `expires_in`, `scope`, `id_token` or `refresh_token` according to grant. Never log credentials. For `400 invalid_grant` inspect code expiry, original verifier and redirect or restart authorization. For device pending or slow-down, follow the instructed polling interval.
+
+### POST /api/auth/oauth2/revoke {#post-api-auth-oauth2-revoke}
+
+`POST /api/auth/oauth2/revoke`. Form with `token` and optional `token_type_hint`. Authenticate the confidential relying party with its registered client method. The delegated CLI supplies `client_id=walletgate-cli` and typically the refresh credential. Eligible agent uses `client_id=walletgate-agent` for its access token. Example `token=<credential>&token_type_hint=refresh_token`. Successful response `200 {}`. On failure preserve credentials for retry or use the authorized browser revoke view.
+
+### POST /api/auth/device/code {#post-api-auth-device-code}
+
+`POST /api/auth/device/code`. Unauthenticated delegated CLI Form. Example `client_id=walletgate-cli&resource=urn:walletgate:management&scope=clients:manage%20offline_access`. Optionally add `clients:register`, `walletgate_label` and original `walletgate_replace`. `200` returns `device_code`, `user_code`, `verification_uri`, optional `verification_uri_complete`, `expires_in` and `interval`. Show only the public code and URL. `400` means fix client, resource or scopes.
+
+### POST /api/management/iat {#post-api-management-iat}
+
+`POST /api/management/iat`. Delegated Bearer with separate registration consent, or enabled owner Agent Bearer with `clients:register` and exact validated registration metadata. Example delegated JSON `{}`. Agent JSON uses the name, redirects, request ID and optional machine profile shown for registration. `201` returns `initial_access_token` and `expires_at`. Limited to one registration. On `403`, obtain the appropriate explicit authorization. On `429` honor the wait.
+
+### GET /api/management/authorizations {#get-api-management-authorizations}
+
+`GET /api/management/authorizations`. Browser GET with owner SIWE session. The request has no query or body. The response is `200 {"authorizations":[]}` or records with `id`, `label`, permissions, registration, creation, last use, expiry and active status. `401` means restore owner sign-in.
+
+### POST /api/management/authorizations/{id} {#post-api-management-authorizations-id}
+
+`POST /api/management/authorizations/{id}`. Browser JSON with owner session and the selected grant ID from the list. Example `{}`. `200 {"revoked":true}` revokes only that grant. On `404` check the signed-in owner and selected authorization.
+
+### GET /api/management/machine/authorizations {#get-api-management-machine-authorizations}
+
+`GET /api/management/machine/authorizations`. Browser GET for the verified owner. Example `200 {"address":"<owner>","clients":[]}`. Entries include `clientId`, `name`, `operations`, `revision` and a session-bound `review`. A `needsLogin` response requires wallet sign-in.
+
+### POST /api/management/machine/authorizations/{id} {#post-api-management-machine-authorizations-id}
+
+`POST /api/management/machine/authorizations/{id}`. Browser JSON for the same owner and reviewed client ID. Example `{"operations":["read"],"revision":1,"review":"<review handle>"}`. `200 {"saved":true}` changes the approved set. An empty set revokes self-management. On `409`, reload the current permissions and review again.
+
+### GET /api/authorization/{id} {#get-api-authorization-id}
+
+`GET /api/authorization/{id}`. Browser GET with the original authorization binding and sign-in cookie. No body. `200` returns `clientId`, name, verified address, `scopes` and expiry, or `needsLogin`/`fresh`. A `403`/`410` requires restarting from the relying party in the correct browser.
+
+### POST /api/authorization/{id} {#post-api-authorization-id}
+
+`POST /api/authorization/{id}`. Browser JSON after the same session reviewed consent. Example `{"accept":true}` or `false` for denial. `200` returns a redirect result with a validated callback URL. Apply state verification on callback. On `409` review the current session. On `410` start again.
+
+### GET /api/management/approval/{id} {#get-api-management-approval-id}
+
+`GET /api/management/approval/{id}`. Browser GET with login binding and verified owner session. No body. `200` returns requester label, expiry, address, available clients, registration availability and optional replacement, or `needsLogin`. `403`/`410` means use the originating browser or start a new CLI login.
+
+### POST /api/management/approval/{id} {#post-api-management-approval-id}
+
+`POST /api/management/approval/{id}`. Browser JSON with the reviewed owner session and CLI binding. Example `{"accept":true,"registration":false,"permissions":{"example-client-id":["read"]}}`. `200` returns the callback redirect. Refusal returns an OAuth error callback. On `400` review the owner-approved selection, `409` review again, or `410` start over.
+
+### GET /api/management/machine/approval/{id} {#get-api-management-machine-approval-id}
+
+`GET /api/management/machine/approval/{id}`. Browser GET with the verified owner. `200` returns reviewed `input`, `address`, requester and expiry, or `needsLogin`. On `404`, check owner and expiry and start again if appropriate.
+
+### POST /api/management/machine/approval/{id} {#post-api-management-machine-approval-id}
+
+`POST /api/management/machine/approval/{id}`. Browser JSON with the reviewed session. Example `{"accept":true,"operations":["read"]}` using only operations from the request. `200 {"approved":true}` records approval. `401` requires sign-in. `409` requires a fresh review.
+
+### GET /api/management/device/session {#get-api-management-device-session}
+
+`GET /api/management/device/session`. Browser GET from `/device`. No arguments. Sample response `200 {"needsLogin":true}`. Sign in at the same origin before reviewing a code.
+
+### POST /api/management/device {#post-api-management-device}
+
+`POST /api/management/device`. Browser JSON with a verified session. Review `{"action":"review","user_code":"<display code>"}` to receive the request label, owner, available clients and expiry. Decide with `{"action":"decide","user_code":"<display code>","accept":true,"offline":true,"confirmed":true,"registration":false,"permissions":{}}`. Chosen per-app permissions can be supplied. `200` returns approval and status message. `{"action":"release","user_code":"<display code>"}` releases a review where eligible. A `409` requires review, `410` restart, and `429` requires waiting.
+
+### Token grant examples {#token-grant-examples}
+
+Each row is an example Form request to `POST /api/auth/oauth2/token`. Angle brackets are placeholders. The configured identity service issues tokens only after the relevant grant and client checks.
+
+| Grant | Caller and example form |
+| --- | --- |
+| OIDC Authorization Code | Confidential client authentication, normally Basic. `grant_type=authorization_code&code=<code>&redirect_uri=<exact registered URI>&code_verifier=<original verifier>`. With `openid`, verify the returned ID token. With approved `offline_access`, keep the new refresh credential protected. |
+| Delegated Authorization Code | CLI public client. `grant_type=authorization_code&client_id=walletgate-cli&resource=urn:walletgate:management&code=<code>&redirect_uri=<original loopback callback>&code_verifier=<verifier>`. Returns delegated credentials and grant metadata after approval. |
+| Refresh Token | Authenticate as the original client. `grant_type=refresh_token&refresh_token=<current refresh credential>`. The delegated CLI also sends its `client_id` and `resource=urn:walletgate:management`. Never widen scope or replay a consumed token. |
+| Device Authorization | CLI public client. `grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=walletgate-cli&device_code=<confidential code>&resource=urn:walletgate:management`. Poll only at the authorized interval and handle denial or expiry without persisting new credentials. |
+| Client Credentials | Authenticate with the approved method. `grant_type=client_credentials&resource=urn:walletgate:self-management&scope=clients:read`. For `client_secret_post` include `client_id` and `client_secret` in the form. For `private_key_jwt` use `client_id`, `client_assertion_type=urn:ietf:params:oauth:client-assertion-type:jwt-bearer` and the approved `client_assertion` bound to this token endpoint. Use an established client library. |
+| Agent Wallet Session | Enabled agent uses its protected agent session cookie, exact origin, `X-Walletgate-Agent: 1` and Form. `grant_type=urn:walletgate:oauth:grant-type:wallet-session&client_id=walletgate-agent&resource=urn:walletgate:agent-management&scope=clients:read`. Never send a password or client secret for this public runtime. |
+
+
+## Application Management {#application-management}
+
+### GET /api/applications {#get-api-applications}
+
+`GET /api/applications`. Authorized Agent or delegated Bearer. The former needs `clients:read`. The latter needs the management grant and approved read targets. No query or body. Sample `200 {"applications":[{"clientId":"example-client-id","name":"Demo"}]}` or an empty list. Wrong token returns `401`. Machine credentials cannot list.
+
+### POST /api/applications {#post-api-applications}
+
+`POST /api/applications`. Bearer IAT with explicit registration authority and JSON. Example `{"name":"Demo","redirectUris":["https://example.test/callback"],"requestId":"123e4567-e89b-42d3-a456-426614174000"}`. Add the reviewed `machine` fields below when applicable. `201` includes `application`, `replayed` and a one-time `clientSecret` if issued. A reconciled response exposes public metadata only. On `401` obtain authorized IAT. On an ambiguous result retry only the original ID and metadata.
+
+### GET /api/applications/{client_id} {#get-api-applications-client-id}
+
+`GET /api/applications/{client_id}`. Bearer for this exact authorized ID. Agent `clients:read`, delegated read on target or machine self-read. Example `200 {"application":{"clientId":"example-client-id","name":"Demo","redirectUris":["https://example.test/callback"]}}`. `404` hides a missing or unauthorized app. Check owner, target and grant.
+
+### PATCH /api/applications/{client_id} {#patch-api-applications-client-id}
+
+`PATCH /api/applications/{client_id}`. Application write with authorized Bearer, JSON and `clients:update` or delegated target update. Machine can update only its own approved application. Example `{"name":"Demo","redirectUris":["https://example.test/new-callback"]}` replaces the complete set. `200 {"clientId":"example-client-id","outcome":"updated"}`. On `404` verify authorization. On uncertainty perform an authorized GET.
+
+### DELETE /api/applications/{client_id} {#delete-api-applications-client-id}
+
+`DELETE /api/applications/{client_id}`. Authorized Bearer with delete permission and `X-Walletgate-Confirm-Delete: <same client ID>` after explicit confirmation. No body. Example `200 {"clientId":"example-client-id","outcome":"deleted"}`. Applies only to the authorized exact owned or machine self-target. On `400`/`404`, check confirmation and grant. Verify ambiguous results by an authorized read.
+
+### POST /api/management/machine/registrations {#post-api-management-machine-registrations}
+
+`POST /api/management/machine/registrations`. Delegated Bearer with registration consent and validated registration JSON including `machine`. Example registration fields below. `201` returns `id`, `approval_url` for `/#machine={id}` and `expires_at`. Give the human the generated link. `403` means consent is missing. `429` means wait.
+
+### GET /api/management/machine/registrations/{id} {#get-api-management-machine-registrations-id}
+
+`GET /api/management/machine/registrations/{id}`. Delegated Bearer for the initiating grant. No body and exact transaction ID. Sample `200 {"status":"pending","expires_at":0}` with the actual epoch expiry. On `404`, verify the original grant and expiry before restarting.
+
+### POST /api/management/machine/registrations/{id} {#post-api-management-machine-registrations-id}
+
+`POST /api/management/machine/registrations/{id}`. JSON with the same delegated registration grant after approved review. Example `{}`. `201` returns the protected `initial_access_token` and `expires_at`. On `409`, confirm the transaction is approved and the IAT was not already issued. On `404`, check the original grant and expiry.
+
+### Registration fields and machine profile {#registration-fields}
+
+A registration uses a trimmed display `name` of 1–100 characters, the full `redirectUris` array and a stable UUID `requestId`. OIDC requires 1–10 distinct exact HTTPS redirects, each at most 2,048 characters, on non-loopback hosts. They cannot contain credentials, fragments or wildcards. For self-management, include machine fields like `{"machine":{"authMethod":"client_secret_basic","operations":["read"],"oidc":true}}` alongside the registration. Use `client_secret_post` or `private_key_jwt` only when approved. With `private_key_jwt`, include the validated inline public `jwks` with 1–5 keys. For machine-only registrations set `oidc` to false and use an empty redirect set. A delegated machine registration needs a human-approved request before IAT issuance. For an enabled agent, the IAT is bound to the owner and exact metadata. Keep the stable request ID for reconciliation.
 
 ---
 
-# OAuth application management
+# CLI
 
-[Preferred HTML](https://walletauth.dev/capabilities/application-management/)
-
-
-An authorized wallet agent can list its own OAuth applications on an explicitly enabled issuer. [List applications](https://walletauth.dev/tasks/manage/) with the read permission. Each mutation has its own prerequisites. Use the [registration guide](https://walletauth.dev/tasks/register-application/) and [permission reference](https://walletauth.dev/reference/scopes/) before attempting a change.
-
----
-
-# Wallet-based authentication
-
-[Preferred HTML](https://walletauth.dev/capabilities/authentication/)
+[Preferred HTML](https://walletauth.dev/cli/)
 
 
-A WalletAuth test or local issuer with the autonomous profile enabled can authenticate an authorized agent through Sign-In with Ethereum. Follow [Authenticate an agent](https://walletauth.dev/tasks/authenticate-agent/) and verify the [protocol boundaries](https://walletauth.dev/reference/protocols/).
+Use `walletauth` for a persistent autonomous test identity. For human-delegated work, use `npm run cli --` from the reviewed WalletAuth checkout. The two interfaces use separate protected state and authorization flows.
 
----
+Use the matching installed WalletAuth CLI in a Linux runtime. The operator enables autonomous management on a freshly initialized development or test WalletAuth deployment.
 
-# Authorization
+## Command index {#command-index}
 
-[Preferred HTML](https://walletauth.dev/capabilities/authorization/)
+| Capability | Standalone `walletauth` | Repository `npm run cli --` |
+| --- | --- | --- |
+| Utilities | [help and version](#help-and-version), [doctor](#doctor), [setup and setup skills](#setup) | [help](#delegated-help) |
+| [Identity](#identity) | [init](#init), [identity](#inspect-identity) | [agent mode](#agent-mode) |
+| [Authentication](#authentication) | [login](#login), [logout](#logout) | [login and logout](#delegated-login) |
+| [Authorization](#authorization) | [token](#token), [iat](#iat) | [device and SSH login](#device-and-ssh), [iat](#delegated-iat) |
+| [Application management](#application-management) | [request-id](#request-id), [create](#create), [list](#list-applications), [get](#get), [update](#update), [delete](#delete) | [create, list, get, update and delete](#delegated-applications), [machine registration](#machine-options) |
 
+## Install or run {#install}
 
-The issuer and resource server enforce authorization. Wallet ownership alone does not authorize every operation. Review [scopes](https://walletauth.dev/reference/scopes/) and choose a [task](https://walletauth.dev/tasks/) for the authority and stopping conditions.
+Requirements are Linux, Node.js 22.22.0 or later, npm 10 or later for npm installation and util-linux `flock`. Use a writable prefix on `PATH`. Keep certificate verification enabled.
 
----
+| Consumption method | Command |
+| --- | --- |
+| Pinned npm install | `npm install --global --ignore-scripts walletauth-cli@0.1.4` |
+| On-demand npm | `npx --yes --package walletauth-cli@0.1.4 walletauth --version` |
+| Verified GitHub release URL | `npm install --global --ignore-scripts "https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz"` |
+| Verified local tarball | `npm install --global --ignore-scripts ./walletauth-cli-0.1.4.tgz` |
 
-# Capabilities
-
-[Preferred HTML](https://walletauth.dev/capabilities/)
-
-
-WalletAuth supports [persistent agent identity](https://walletauth.dev/capabilities/agent-identity/), [wallet-based authentication](https://walletauth.dev/capabilities/authentication/), [authorized operations](https://walletauth.dev/capabilities/authorization/) and [application management](https://walletauth.dev/capabilities/application-management/). Availability depends on the issuer and permission assigned to the caller.
-
-Check [eligibility](https://walletauth.dev/tasks/evaluate/) and the [release evidence](https://walletauth.dev/trust/releases/) before any operation.
-
----
-
-# Integrate an OAuth application
-
-[Preferred HTML](https://walletauth.dev/get-started/application/)
-
-
-An application can integrate wallet-backed sign-in through its issuer's supported OAuth and OpenID Connect flows. The issuer handles wallet authentication, client registration policy and authorization. Start with the [integration task](https://walletauth.dev/tasks/integrate-wallet-login/) and [protocol reference](https://walletauth.dev/reference/protocols/).
-
----
-
-# Use the WalletAuth CLI
-
-[Preferred HTML](https://walletauth.dev/get-started/cli/)
+Compare the exact tarball bytes with SHA-256 `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a` before either tarball install. The [GitHub release](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4) provides its checksum and provenance. Run `walletauth --version` to confirm `0.1.4`. For on-demand commands, replace `--version` with the desired operation. Add `--prefix "$USER_CLI_PREFIX"` to an install if needed and put its `bin` directory on `PATH`.
 
 
-Use the `walletauth` executable from the pinned `walletauth-cli` package. Select one verified installation method in the [CLI reference](https://walletauth.dev/reference/cli/). The doctor command checks compatibility before sign-in. Use the matching Skill for operational procedures.
 
-See [issuer eligibility](https://walletauth.dev/tasks/evaluate/) and [release verification](https://walletauth.dev/trust/releases/).
+### help and version {#help-and-version}
 
-Application owners using the delegated `walletgate-cli` follow the service-provided browser link or device verification URL. Use the [domain and URL contract](https://walletauth.dev/reference/urls/) to distinguish those views from API endpoints and verify the origin configured in your profile.
+```sh
+walletauth help
+walletauth --help
+walletauth version
+walletauth --version
+```
+
+`walletauth` with no arguments also displays help. These read-only utilities take no options and require no issuer or wallet. Expect command usage or a plain version. If missing, verify the installed executable and `PATH`.
+
+### doctor {#doctor}
+
+Syntax `walletauth doctor [--origin ORIGIN] [--skill-version VERSION]`. It checks runtime and artifact integrity. The optional matching version is the release Skill version. An explicit origin also checks issuer eligibility. With no origin, software diagnostics can succeed without configuring an issuer.
+
+```sh
+walletauth doctor --skill-version 0.1.4
+```
+
+
+Expect `{"status":"success","version":"0.1.4"}` with diagnostic fields. A mismatch or incompatible issuer exits 2. Stop before wallet operations, reinstall the matched release or confirm the exact enabled test deployment.
+
+### setup and setup skills {#setup}
+
+Use `walletauth setup [skills] --agent TARGET [--scope project|user | --global]`. Explicitly select a scope. `--global` selects user scope, and cannot be combined with project scope. `setup` installs the matching CLI and complete Skill. `setup skills` installs only the Skill unless `--install-cli` is supplied. To install a reviewed local CLI tarball, supply both `--tarball PATH` and `--sha256 DIGEST` to CLI-installing mode. Check that the archive and manifest match the selected release. None of these commands initializes an identity or asks for a signature.
+
+Run the command for your runtime from the project root after installing the matching CLI. The complete Skill consists of `SKILL.md`, `LICENSE` and `references/workflow.md`.
+
+```sh
+walletauth setup skills --agent codex --scope project
+walletauth setup skills --agent claude-code --scope project
+walletauth setup skills --agent openclaw --scope project
+```
+
+Choose one command. Project scope uses `.agents/skills/walletauth` for Codex, `.claude/skills/walletauth` for Claude Code, and `skills/walletauth` for OpenClaw. User scope is available through `--global` or `--scope user`. It uses each runtime’s approved user directory. Inspect the `skill_path` in the setup result and verify that the three files are present. Reopen the agent session in the selected project and check that it can locate `walletauth`. Setup copies the complete Skill and reports the installed path without initializing a wallet or signing in.
+
+```sh
+walletauth setup --agent codex --scope project --tarball "$REVIEWED_TARBALL" --sha256 "$REVIEWED_SHA256"
+```
+
+Expect success with `skill_path`, `scope`, `runtime`, `skill_changed` and `cli_changed`. Exit 2 indicates invalid scope, unsupported runtime, integrity mismatch, protected destination conflict or incomplete setup. Inspect the reported path and verified package before retrying. Keep wallet storage outside the installed tools and project.
+
+### Output, protected state and retry {#conventions}
+
+Standalone operations return JSON `status: success` on stdout. Failure goes to stderr with `status` such as `terminal`, `recoverable` or `indeterminate`, an `error` and an agent error `code` when available. Success exits 0. Wrapper runtime or setup input failure exits 2. Agent operation failures generally exit 1, with CLI input, compatibility or authorization conditions using their applicable nonzero code. Read the JSON as well as exit status.
+
+Agent state lives under `$XDG_STATE_HOME/walletgate` or `~/.local/state/walletgate`, one protected runtime per issuer and identity. Use an absolute private state home outside projects, installed tools and Skill directories. State directories use mode `0700`, files `0600` and commands sharing a runtime serialize with `flock`. Keep wallet keys, credentials and actual signatures out of model context, shell arguments and logs. Hand off an authorized protected path to the intended application process.
+
+Keep a stable request ID and original metadata for registration retries. Resolve uncertain writes with authorized reads when available. Stop on revocation, a mismatched owner, unsupported origin or an unknown denial. Verify TLS and trust settings before retrying connectivity failures.
+
+## Identity {#identity}
+
+### init {#init}
+
+Syntax `walletauth init --origin ORIGIN`. On a pre-provisioned standalone runtime, `AGENT_AUTH_ORIGIN` supplies the origin when the option is omitted. An explicit origin takes precedence. The operator must confirm an eligible local or test origin and authorize creating a new identity.
+
+```sh
+walletauth init --origin "$TRUSTED_ORIGIN"
+```
+
+An HTTPS origin has no path or trailing slash. HTTP is supported only for loopback development. `init` stores a new key locally when none exists and returns `agent_id` and `issuer`. Using the same trusted origin reuses the existing identity. Discovery or issuer conflict exits nonzero. Preserve the existing runtime and confirm the intended origin.
+
+### identity {#inspect-identity}
+
+```sh
+walletauth identity
+```
+
+No arguments. Read public metadata for the existing identity. Does not require network or create a wallet. Expect `agent_id` and exact `issuer`. Missing or unreadable state is an error. Check protected state permissions and only initialize if the operator explicitly requests a new identity.
+
+### Repository agent mode {#agent-mode}
+
+In a reviewed checkout, `npm run cli -- init --agent --origin "$TRUSTED_ORIGIN"` initializes the local development runtime. Add `--agent` to the standalone operation’s equivalent repository invocation, such as `npm run cli -- identity --agent`. This repository mode uses the development setup and the same agent operation syntax. Supply the origin explicitly for initialization. It has no standalone `setup`, `doctor` or version compatibility wrapper. It does not accept delegated profile, device, SSH or label flags. Use the standalone binary for the verified release.
+
+## Authentication {#authentication}
+
+### login {#login}
+
+```sh
+walletauth login
+```
+
+Sign in headlessly with the initialized owner at its configured eligible issuer. Takes no parameters. The CLI handles the challenge, signature and protected session. Expect `status: success`, public identity and session expiry where applicable. Failure leaves no confirmed new session. Report the issuer or proof error and stop on unknown denial.
+
+### logout {#logout}
+
+```sh
+walletauth logout
+```
+
+Takes no arguments. End the current autonomous session at its configured issuer and clear the corresponding local session state after confirmation. Success reports `logged_out: true`. The persistent identity can be reused. On revocation failure, preserve recovery state and report the incomplete outcome.
+
+### Repository help {#delegated-help}
+
+Run `npm run cli -- help` from a reviewed checkout with `npm ci` completed. This prints the local command list without a wallet or issuer.
+
+### Delegated login and logout {#delegated-login}
+
+```sh
+npm run cli -- login --origin "$TRUSTED_ORIGIN" --label "Review Demo" --no-open --profile demo
+npm run cli -- logout --profile demo
+```
+
+`login` requires `--origin ORIGIN`. Label defaults to `CLI`. `--label LABEL` accepts 1–80 characters. It opens the browser by default. `--no-open` prints the approval URL and keeps the CLI waiting on its loopback callback. The human signs in, reviews targets and selects registration and any per-app actions. The result identifies the owner, authorization ID and permissions. Denial or expiry exits 3. Reauthorize with the intended owner and matching profile. A successful replacement invalidates the old authorization for that profile.
+
+All delegated operations accept `--profile NAME` (default `default`) and `--state-dir ABSOLUTE_PATH` (default `$XDG_STATE_HOME/walletgate` or `~/.local/state/walletgate`). Keep the directory mode `0700` and files `0600`. Reauthorize with a separate profile for another issuer. `logout` revokes the current grant and returns `logged_out: true`. Exit 4 retains its credentials for retry or browser revocation at `/#authorizations` on that service.
+
+## Authorization {#authorization}
+
+### token {#token}
+
+```sh
+walletauth token --scope clients:read
+```
+
+The eligible owner may repeat `--scope SCOPE` for explicitly authorized operations, including `clients:read`, `clients:update`, `clients:delete` and `clients:register` where allowed by policy. Request the minimum needed. Supply at least one authorized scope for an explicit token request. The result reports scopes and expiry. Token bytes stay protected. On missing authority, stop and report the refused scope.
+
+### iat {#iat}
+
+```sh
+walletauth iat --request-id "$REQUEST_ID" --name Demo --redirect https://example.test/callback
+```
+
+An explicitly authorized registration needs a stable UUID, name, full redirect set and applicable [machine options](#machine-options). `iat` obtains a single-use five-minute initial access token for those inputs and stores it in protected state. The result gives `iat_file`, `expires_at` and the request ID. A registration denial or indeterminate outcome calls for reporting and keeping the same ID and metadata, not creating a new request.
+
+### Device and SSH login {#device-and-ssh}
+
+```sh
+npm run cli -- login --device --origin "$TRUSTED_ORIGIN" --profile remote
+npm run cli -- login --origin "$TRUSTED_ORIGIN" --no-open --ssh-host "$SSH_HOST" --profile remote
+```
+
+`--device` is a login switch and cannot be combined with `--ssh-host`. It prints a verification URL, public user code, interval and expiry. The human opens `/device`, verifies the matching code, chooses permissions and explicitly approves continued access within those limits. The confidential device code stays with the CLI. Ctrl+C stops local polling. A lost redemption response requires login again. With SSH instead, establish the returned `ssh_forward` command on the browser machine before opening the approval URL. The OAuth callback must reach the initiating CLI loopback listener. Expect the same protected login result and failure rules as browser login.
+
+### Delegated iat {#delegated-iat}
+
+```sh
+npm run cli -- iat --profile demo
+```
+
+An active delegated profile needs explicit registration consent. This command obtains an IAT and returns `iat_file` and `expires_at`. It does not register an application. Exit 3 requires reauthorization, and denied registration needs the human's explicit consent. Do not reuse a consumed or expired IAT.
+
+## Application Management {#application-management}
+
+### request-id {#request-id}
+
+```sh
+walletauth request-id
+```
+
+Allocates a non-secret UUID for one intended registration. Takes no flags and does not contact the issuer or create a client. Expect `request_id`. Keep it for reconciliation. Missing runtime state must be resolved before acting as that identity.
+
+### create {#create}
+
+```sh
+walletauth create --request-id "$REQUEST_ID" --name Demo --redirect https://example.test/callback
+```
+
+Requires explicit registration authority, stable UUID, name and one or more exact HTTPS redirects for an OIDC client. Repeat `--redirect` as needed. Use `--secret-file ABSOLUTE_PATH` only with a safe protected destination. The CLI requests an authorized IAT internally. Expect public application metadata and a protected `secret_file` path on first success when a secret is issued. Reconciliation can return `replayed: true` without a secret. On an unclear result retry with the same ID and exact original metadata. A lost secret cannot be redisclosed.
+
+### walletauth list · List applications {#list-applications}
+
+```sh
+walletauth list
+```
+
+Takes no parameters and requires `clients:read` for the initialized owner. Returns `applications` with authorized metadata. `{"status":"success","applications":[]}` is a successful empty result. On denial, report missing authority and preserve state.
+
+### get {#get}
+
+```sh
+walletauth get example-client-id
+```
+
+Supply the exact client ID. Requires owner read permission. Returns `application` with authorized metadata, including name and redirect URIs. If the target is missing or inaccessible, check the exact ID, owner and read permission.
+
+### update {#update}
+
+```sh
+walletauth update example-client-id --name Demo --redirect https://example.test/new-callback
+```
+
+Requires the exact owned ID, `clients:update` and a complete replacement name and redirect set. Repeat `--redirect` for multiple entries. For a machine-only client with no redirects, use `--no-redirects` instead. Optional `--scope clients:read` allows read verification after uncertainty when authorized. Expect `outcome: updated` or a verified outcome. On denial or uncertainty, verify the target and observed state before retrying.
+
+### delete {#delete}
+
+```sh
+walletauth delete example-client-id --yes
+```
+
+Requires ownership, an enabled delete policy, `clients:delete`, exact client ID and `--yes` after explicit human task confirmation. It permanently removes the registration and dependent authorization. Optional `--scope clients:read` lets an authorized caller verify the result. Expect `outcome: deleted` or a verified outcome. On denial or uncertainty neither assume success nor repeat the deletion without checking.
+
+### Machine registration options {#machine-options}
+
+Standalone `create` and `iat`, and repository `create`, accept `--machine --auth-method METHOD`. Methods are `client_secret_basic`, `client_secret_post` and `private_key_jwt`. The last requires `--jwks-file PATH` containing inline public signing keys only. `--self-operation read`, `update` or `delete` is repeatable and restricts the requested self-management scope. Add `--oidc` and complete HTTPS `--redirect` values for a machine that also needs OIDC. Machine-only registrations use no redirects. Delegated machine creation opens a second approval with `/#machine={id}` and selected self-operations. Machine credentials cannot manage other registrations or issue IATs.
+
+### Delegated application commands {#delegated-applications}
+
+```sh
+npm run cli -- create --profile demo --request-id "$REQUEST_ID" --name Demo --redirect https://example.test/callback
+npm run cli -- list --profile demo
+npm run cli -- get example-client-id --profile demo
+npm run cli -- update example-client-id --profile demo --name Demo --redirect https://example.test/callback
+npm run cli -- delete example-client-id --profile demo --yes
+```
+
+The grant needs registration authority for `create`, or target-specific read, update or delete approval for the other operations. `list` has no target argument. `get`, `update` and `delete` take the exact client ID. `create` accepts an optional UUID and generates one if omitted. Supply and retain it to reconcile and use `--secret-file` for an explicit protected credential path. The CLI obtains an authorized IAT internally. The human must approve management of a newly created target in a separate login. Updates supply the full name and redirect set. In an interactive terminal, deletion without `--yes` asks you to type the exact client ID. Noninteractive deletion requires `--yes` following human authorization.
+
+Expect JSON application metadata, a protected one-time secret path when issued, an operation outcome or an empty allowed list. Exit codes are `0` success, `1` unexpected or connectivity error, `2` input or operation error, `3` authorization required, `4` revocation incomplete, `5` rate-limited, and `6` absent or unauthorized target. For expired grants, ask the human to reauthorize. For rate limits, wait for the prescribed interval. For uncertain registration, retry only with the original request ID and metadata. Never infer permission from a browser session, public ID or URL.
 
 ---
 
@@ -74,741 +540,254 @@ Application owners using the delegated `walletgate-cli` follow the service-provi
 [Preferred HTML](https://walletauth.dev/get-started/)
 
 
-An agent with a supported runtime starts with the [WalletAuth Skill](https://walletauth.dev/get-started/skill/) and its compatible CLI.
+Install the CLI and Skill, then use an existing or newly authorized test identity to list applications. A successful list may be empty.
 
-- [Check deployment eligibility](https://walletauth.dev/tasks/evaluate/).
-- [Use the CLI directly](https://walletauth.dev/get-started/cli/) if you already have a controlled integration.
-- [Integrate wallet login in an OAuth application](https://walletauth.dev/get-started/application/) as an application developer.
+1. [Check eligibility](#eligibility)
+2. [Verify the release](#verify-release)
+3. [Install the CLI](#install-cli)
+4. [Install the Skill](#install-skill)
+5. [Check compatibility](#check-compatibility)
+6. [Use your identity](#use-your-identity)
+7. [List applications](#list-applications)
 
----
+## Check eligibility {#eligibility}
 
-# Start with the WalletAuth Skill
+Use Linux, Node.js 22.22.0 or later, npm 10 or later for npm installation, and util-linux `flock`. Use a writable npm install location on `PATH`. Supported agent runtimes are Codex, Claude Code and OpenClaw. Check `node --version`, `npm --version`, `flock --version` and `npm prefix --global` first.
 
-[Preferred HTML](https://walletauth.dev/get-started/skill/)
+Use the matching installed WalletAuth CLI in a Linux runtime. The operator enables autonomous management on a freshly initialized development or test WalletAuth deployment.
+
+Installation and software diagnostics can proceed without an issuer. Before any wallet action, get the exact trusted origin of an explicitly enabled local or test deployment from its operator. It uses HTTPS, or HTTP on loopback for development. A test issuer advertises the agent wallet-session grant under `<origin>/api/auth/.well-known/openid-configuration`. Stop if discovery, TLS trust, endpoint binding or eligibility fails. Use the origin you confirmed even if another issuer is available.
+
+## Verify the release {#verify-release}
+
+Use `walletauth-cli` version `0.1.4` and the matching WalletAuth Skill. The executable is `walletauth`. Check the reviewed release and compare the downloaded tarball hash with SHA-256 `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a` before installing a file.
+
+```sh
+sha256sum walletauth-cli-0.1.4.tgz
+```
+
+The [approved GitHub release](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4) provides checksums, the candidate, SBOM and provenance. The [npm version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4), [exact tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz) and [complete pinned Skill](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md) refer to this same release. Check the installed CLI version before wallet use.
 
 
-Get the complete release from the referenced catalog or the pinned website mirror. Keep the Skill directory, license and references together. Use a Linux host with Node.js 22.22 or later, npm 10 or later for npm installation, and util-linux `flock`.
 
-With the matching CLI installed, run its doctor check using the Skill version shown below. Stop on a mismatch. Installation and diagnostics require no wallet initialization or credentials. Check your [issuer eligibility](https://walletauth.dev/tasks/evaluate/) before any sign-in.
+## Install the CLI {#install-cli}
 
-The [Skill reference](https://walletauth.dev/reference/skill/) explains the file layout and [release evidence](https://walletauth.dev/trust/releases/) identifies the matching CLI and provenance.
+```sh
+npm install --global --ignore-scripts walletauth-cli@0.1.4
+walletauth --version
+```
 
-Use the [domain and URL contract](https://walletauth.dev/reference/urls/) to verify the exact issuer and its supported operations. The hosted design does not promise autonomous access. The Skill requires an explicitly enabled local or test issuer.
+Expect `0.1.4`. If npm’s global prefix is unwritable, use `npm install --global --prefix "$USER_CLI_PREFIX" --ignore-scripts walletauth-cli@0.1.4` with an absolute path you own, then add its `bin` directory to `PATH`. If the executable is missing or the version differs, check `command -v walletauth` and the selected prefix before continuing.
 
 
+## Install the Skill {#install-skill}
 
+Run the command for your runtime from the project root after installing the matching CLI. The complete Skill consists of `SKILL.md`, `LICENSE` and `references/workflow.md`.
 
-## Verified release 0.1.4
+```sh
+walletauth setup skills --agent codex --scope project
+walletauth setup skills --agent claude-code --scope project
+walletauth setup skills --agent openclaw --scope project
+```
 
-The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
+Choose one command. Project scope uses `.agents/skills/walletauth` for Codex, `.claude/skills/walletauth` for Claude Code, and `skills/walletauth` for OpenClaw. User scope is available through `--global` or `--scope user`. It uses each runtime’s approved user directory. Inspect the `skill_path` in the setup result and verify that the three files are present. Reopen the agent session in the selected project and check that it can locate `walletauth`. Setup copies the complete Skill and reports the installed path without initializing a wallet or signing in.
 
-- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
-- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
-- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
-- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
-- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
-- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
-- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
-- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
+## Check compatibility {#check-compatibility}
 
 ```sh
 walletauth doctor --skill-version 0.1.4
 ```
 
-SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
+A compatible installation returns JSON with `status` set to `success` and `version` set to `0.1.4`. With a confirmed local or test origin, add `--origin "$TRUSTED_ORIGIN"` to check issuer eligibility anonymously. A mismatch exits nonzero. Stop before using any wallet and install the reviewed matching version. If the test profile is disabled or the origin fails discovery, ask the operator to confirm the intended deployment. Preserve the existing profile.
+
+
+## Use your identity {#use-your-identity}
+
+**Returning user.** Run `walletauth identity` and compare its public `agent_id` and `issuer` with your expected profile. It inspects the existing runtime. Reopen another agent session with the same protected state and repeat `walletauth identity` to confirm reuse. The displayed `agent_id` is a public project identifier. A verified user’s canonical OIDC `sub` is the lowercase Ethereum address.
+
+**New identity.** Only when the operator explicitly requests creation, confirm and set `TRUSTED_ORIGIN` to the enabled test service and run:
+
+```sh
+walletauth init --origin "$TRUSTED_ORIGIN"
+```
+
+`init` protects the wallet state on disk and returns public identity metadata. It refuses to switch an existing runtime to a different issuer. Keep protected state outside the project and Skill directories. A failed check does not authorize replacing it.
+
+## List applications {#list-applications}
+
+In your agent session, invoke the WalletAuth Skill and ask:
+
+> Use the WalletAuth Skill with my existing test identity. Sign in to its configured issuer if needed, then list the applications I can read. Return only their names and client IDs. If the issuer or permission is missing, explain what I need. Do not create or change anything.
+
+The Skill uses `walletauth login` when needed and runs `walletauth list` with the caller’s read authority. The profile’s issuer and owner must match the task. Compare the names and client IDs with the expected test applications.
+
+| Outcome | Agent response |
+| --- | --- |
+| Authorized applications | `Example application · example-client-id` |
+| Successful empty result | `No authorized applications` |
+| Issuer or access denied | Report the missing origin, eligibility or `clients:read` authority. Stop without listing or making changes. |
+
+Run `walletauth logout` to end the current session. Use `walletauth identity` in a later session to confirm the same identity, then sign in again if needed. If logout fails, report it and keep the protected state for recovery.
 
 ---
 
-# WalletAuth for AI agents
+# WalletAuth
 
 [Preferred HTML](https://walletauth.dev/)
 
 
-Use an Ethereum wallet to sign in and manage OAuth applications your wallet owns. Each operation requires the appropriate permission.
+WalletAuth lets people and AI agents sign in with an Ethereum wallet and manage OAuth applications. Developers can add wallet sign-in to their applications through OpenID Connect.
 
 Use the matching installed WalletAuth CLI in a Linux runtime. The operator enables autonomous management on a freshly initialized development or test WalletAuth deployment.
 
-**[Start with the WalletAuth Skill](https://walletauth.dev/get-started/skill/)** [Check eligibility](https://walletauth.dev/tasks/evaluate/) · [View Markdown](https://walletauth.dev/index.md)
+**[Get Started](https://walletauth.dev/get-started/)**
 
-## Capabilities
+## Capabilities {#capabilities}
 
-Reuse an Ethereum wallet as a persistent identity, prove wallet control with Sign-In with Ethereum, and manage authorized OAuth applications. [See capabilities and their limits](https://walletauth.dev/capabilities/).
+### Identity {#identity}
 
-## Choose a task
+Use one persistent Ethereum wallet as your identity. A returning agent can inspect its public identity and keep using the same configured issuer.
 
-- [List applications owned by your wallet](https://walletauth.dev/tasks/manage/)
-- [Establish or reuse an authorized identity](https://walletauth.dev/tasks/identity/)
-- [Choose an application integration](https://walletauth.dev/get-started/application/)
+### Authentication {#authentication}
 
-## Verify before running tools
+Sign a message to prove wallet control. People sign in in their browser. On an eligible test issuer, an agent can let the CLI handle signing and the session.
 
-Find the matching release and installation instructions in [Get Started](https://walletauth.dev/get-started/). The [CLI reference](https://walletauth.dev/reference/cli/) covers direct CLI use. Read the [protocol boundaries](https://walletauth.dev/reference/protocols/) and [release evidence](https://walletauth.dev/trust/releases/) before a credential-bearing operation.
+### Authorization {#authorization}
 
-Check the [WalletAuth domains and URLs](https://walletauth.dev/reference/urls/) to identify the proposed service origin, exact issuer and application API.
+Grants limit the actions a caller can take. A human can review delegated access. An agent requests only the permission needed for its task.
+
+### Application Management {#application-management}
+
+An authorized owner can register, list, inspect, update and delete applications. A machine can manage only its own approved registration and operations.
+
+## Choose an interface
+
+| Interface | Use it for |
+| --- | --- |
+| [Skills](https://walletauth.dev/skills/) | Give an agent a task in natural language and understand the approvals and result. |
+| [CLI](https://walletauth.dev/cli/) | Run explicit commands and interpret their output. |
+| [API](https://walletauth.dev/api/) | Connect an application to a configured identity service over HTTP. |
+
+---
+
+# Skills
+
+[Preferred HTML](https://walletauth.dev/skills/)
 
 
+Use the released `walletauth` Skill for a persistent test identity. Use the repository-local `walletgate-cli` companion when a human wallet owner needs to approve delegated access. Each example is a task for one of these two Skills.
 
+Use the matching installed WalletAuth CLI in a Linux runtime. The operator enables autonomous management on a freshly initialized development or test WalletAuth deployment.
 
-## Verified release 0.1.4
+## Set up a Skill {#setup}
 
-The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
+### Released WalletAuth Skill {#released-skill}
 
-- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
-- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
-- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
-- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
-- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
-- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
-- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
-- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
+Use Linux with Node.js 22.22.0 or later, npm 10 or later for npm installation and util-linux `flock`. The executable is `walletauth` and the supported runtimes are Codex, Claude Code and OpenClaw.
 
 ```sh
+npm install --global --ignore-scripts walletauth-cli@0.1.4
+walletauth --version
 walletauth doctor --skill-version 0.1.4
 ```
 
-SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
-
----
-
-# Learn WalletAuth
-
-[Preferred HTML](https://walletauth.dev/learn/)
-
-
-Wallet authentication proves control of the wallet for a trusted issuer. Authorization determines which actions that authenticated wallet or client may perform. Wallet-owned application registration and management apply ownership and scope checks after authentication.
-
-Follow the [protocol reference](https://walletauth.dev/reference/protocols/), [test environment examples](https://walletauth.dev/reference/examples/), or [choose a task](https://walletauth.dev/tasks/).
-
----
-
-# API behavior
-
-[Preferred HTML](https://walletauth.dev/reference/api/)
-
-
-The existing provider exposes SIWE authentication and applicable OAuth and OIDC interfaces. Wallet-owner registration uses an authorized initial access token. Application management is restricted to the authenticated wallet owner or an applicable explicitly granted profile.
-
-Read the targeted [OIDC story](https://github.com/WalletAuthDev/walletauth/blob/main/backlog/US-003.md) and [autonomous agent story](https://github.com/WalletAuthDev/walletauth/blob/main/backlog/US-006.md). Consult the [official Skill](https://walletauth.dev/reference/skill/) for supported operational use. [Issuer discovery](https://walletauth.dev/reference/protocols/)
-
-See the [domain and URL contract](https://walletauth.dev/reference/urls/) for the exact issuer, application API and browser approval links.
-
----
-
-# WalletAuth CLI
-
-[Preferred HTML](https://walletauth.dev/reference/cli/)
-
-
-The public npm package is `walletauth-cli` and the executable is `walletauth`. The supported standalone runtime is Linux with Node.js 22.22 or later, npm 10 or later for npm installation, and util-linux `flock`.
-
-## Consumption methods
-
-1. Install the exact approved version from npm into a user-writable prefix.
-2. Run the same pinned npm version on demand with `npx` or `npm exec`.
-3. Install from the exact verified GitHub Release tarball URL.
-4. Download the release tarball, verify SHA-256 and provenance, and install the verified local file.
-
-Find commands, prerequisites and checks in the [CLI distribution documentation](https://github.com/WalletAuthDev/cli#readme). Installation and software-only diagnostics are separate from wallet initialization and authenticated operations. [Official Skill](https://walletauth.dev/reference/skill/)
+Expect version `0.1.4` and diagnostic `status: success`. Compare a downloaded release tarball with SHA-256 `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a` before installing the file. Stop on a mismatch and reinstall the matching versions. See the [versioned Skill artifact](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md) and [release evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4).
 
 
 
-
-## Verified release 0.1.4
-
-The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
-
-- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
-- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
-- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
-- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
-- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
-- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
-- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
-- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
+Run the command for your runtime from the project root after installing the matching CLI. The complete Skill consists of `SKILL.md`, `LICENSE` and `references/workflow.md`.
 
 ```sh
-walletauth doctor --skill-version 0.1.4
+walletauth setup skills --agent codex --scope project
+walletauth setup skills --agent claude-code --scope project
+walletauth setup skills --agent openclaw --scope project
 ```
 
-SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
+Choose one command. Project scope uses `.agents/skills/walletauth` for Codex, `.claude/skills/walletauth` for Claude Code, and `skills/walletauth` for OpenClaw. User scope is available through `--global` or `--scope user`. It uses each runtime’s approved user directory. Inspect the `skill_path` in the setup result and verify that the three files are present. Reopen the agent session in the selected project and check that it can locate `walletauth`. Setup copies the complete Skill and reports the installed path without initializing a wallet or signing in.
 
----
+In a new agent session, invoke `walletauth` and state the authorized task, issuer and limits. Keep private keys, signatures, tokens and client secrets out of prompts.
 
-# Agent identity and machine credentials
+### Repository-local delegated companion {#delegated-skill}
 
-[Preferred HTML](https://walletauth.dev/reference/comparisons/)
+Use a reviewed WalletAuth checkout on Linux with Node.js 22.22.0 or later. Install locked dependencies with `npm ci`. Open Codex in the checkout and confirm it finds `.agents/skills/walletgate-cli/SKILL.md`. Invoke `walletgate-cli` there and run commands from that checkout with the `npm run cli --` prefix. The standalone release ships the `walletauth` Skill.
 
+The human confirms the trusted service, signs in with their wallet and selects permissions per application or separate registration authority. The agent passes the generated approval URL to the human and waits. Device login provides a `/device` URL and code for a separate browser. For SSH-forwarded login, use the exact local forwarding command printed by the CLI. Rejection or expiry ends the task until the owner explicitly retries.
 
-Use wallet agent identity for authorized operations on the wallet owner’s applications when the issuer enables the agent profile. Use machine credentials for explicitly assigned self-management operations on one registration. A common wallet owner does not grant one machine access to another client. [Compare scopes](https://walletauth.dev/reference/scopes/) · [Check eligibility](https://walletauth.dev/tasks/evaluate/)
+**On this page**
 
----
+- Identity and access · [Inspect](#inspect-identity) · [Initialize](#initialize-identity) · [Sign in](#sign-in) · [Sign out](#sign-out) · [Request read authority](#read-authority)
+- Applications · [List and inspect](#list-applications) · [Register](#register-application) · [Resume](#resume-registration) · [Update](#update-application) · [Delete](#delete-application) · [Wait for delegated approval](#delegated-read)
 
-# Errors and recovery
+## Identity {#identity}
 
-[Preferred HTML](https://walletauth.dev/reference/errors/)
+### Inspect an existing identity {#inspect-identity}
 
+> Show my current WalletAuth identity on the configured test issuer. If none exists, stop.
 
-Stop credential-bearing work when the release checksum, issuer binding, or installed Skill version fails verification. Inspect the exact version and existing state before retrying.
+Use `walletauth identity` and return the public `agent_id` and `issuer`. Missing or mismatched state calls for confirmation from the operator. This task does not create a wallet.
 
-If a scope is unavailable or credentials are revoked, obtain authorization through the supported issuer flow. If registration is indeterminate, retain the same request ID and consult the Skill's reconciliation guidance. [Official Skill](https://walletauth.dev/reference/skill/) · [Permissions](https://walletauth.dev/trust/permissions/)
+### Initialize a requested new identity {#initialize-identity}
 
----
+> Create a new identity for my explicitly enabled test issuer. Stop if an identity is already bound to a different issuer.
 
-# Test environment examples
+Confirm the requested initialization and `TRUSTED_ORIGIN`. Use `walletauth init --origin "$TRUSTED_ORIGIN"`. Expect public identity metadata. Preserve the existing profile on discovery failure or conflict.
 
-[Preferred HTML](https://walletauth.dev/reference/examples/)
+## Authentication {#authentication}
 
+### Sign in {#sign-in}
 
-Use an explicitly enabled test issuer and a disposable runtime for the first evaluation. Verify the exact release, load the Skill, and carry out one authorized registration or management task. For a returning agent, keep its existing identity and verify continuity. [Official Skill](https://walletauth.dev/reference/skill/) · [Management task](https://walletauth.dev/tasks/manage/)
+> Sign in with my existing test identity and confirm the issuer.
 
----
+Use `walletauth login` with the initialized owner on the eligible test issuer. Report the public identity and outcome. If the issuer is unavailable or rejects the proof, stop and report the issue.
 
-# Technical reference
+### Sign out {#sign-out}
 
-[Preferred HTML](https://walletauth.dev/reference/)
+> End my current WalletAuth session for the configured test issuer.
 
+Use `walletauth logout` for the current identity. Report successful completion only when verified. Preserve recovery state on failure. The next login can reuse the same identity.
 
-- [CLI](https://walletauth.dev/reference/cli/)
-- [Official Agent Skill](https://walletauth.dev/reference/skill/)
-- [API behavior](https://walletauth.dev/reference/api/)
-- [Protocols and issuer discovery](https://walletauth.dev/reference/protocols/)
-- [Examples](https://walletauth.dev/reference/examples/)
-- [Errors and recovery](https://walletauth.dev/reference/errors/)
-- [Scopes and authority](https://walletauth.dev/reference/scopes/)
-- [Security](https://walletauth.dev/reference/security/)
-- [Release compatibility](https://walletauth.dev/reference/releases/)
-- [Compare agent identity and machine credentials](https://walletauth.dev/reference/comparisons/)
-- [Trust and limitations](https://walletauth.dev/trust/)
-- [Learning resources](https://walletauth.dev/learn/)
-- [Domains and URLs for browser and programmatic access](https://walletauth.dev/reference/urls/)
+## Authorization {#authorization}
 
----
+### Request only read authority {#read-authority}
 
-# Protocols and issuer discovery
+> Check whether I can list applications on my configured issuer. Request `clients:read` only.
 
-[Preferred HTML](https://walletauth.dev/reference/protocols/)
+Use `walletauth token --scope clients:read` for the eligible owner. Expect scope and expiry metadata. Keep the token in protected storage. If the scope is missing, report the denial and wait for authorization.
 
+## Application Management {#application-management}
 
-**SIWE** verifies control of an Ethereum wallet through a signed message with a nonce and trusted origin. It cannot establish whether a human or an agent controls that wallet or verify an email mailbox. [EIP-4361](https://eips.ethereum.org/EIPS/eip-4361).
+### List applications and inspect one {#list-applications}
 
-**OIDC** clients use discovery published by their actual configured issuer. The issuer, protected resource and authorization server are service origins distinct from this publication site. [OpenID Connect Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html).
+> List my authorized applications and show the redirect URIs for the one named Demo.
 
-The `urn:walletgate:oauth:grant-type:wallet-session` grant is a WalletAuth extension for the supported profile. Consult your issuer configuration and applicable [capabilities](https://walletauth.dev/capabilities/).
+The target is the configured owner's application collection and the authority is `clients:read`. Use `walletauth list` then `walletauth get CLIENT_ID`. Return only permitted metadata. Ask for the exact ID if names are ambiguous. Report a successful empty result explicitly. On denied access, stop before attempting any change.
 
----
+### Register an application {#register-application}
 
-# Release compatibility
+> Register Demo for `https://example.test/callback` on my configured issuer. Retain the request ID and provide the credential path to the authorized process only.
 
-[Preferred HTML](https://walletauth.dev/reference/releases/)
+The task must authorize the exact registration. Use `walletauth request-id`, then `walletauth create --request-id "$REQUEST_ID" --name Demo --redirect https://example.test/callback`. Creation obtains an authorized initial access token for the same metadata. Expect a client ID and a protected one-time secret path. On denial, report the reason and preserve the request ID.
 
+### Resume an interrupted registration {#resume-registration}
 
-The [release evidence](https://walletauth.dev/trust/releases/) gives the candidate provenance and current availability. The CLI and Skill must match before any credential-bearing operation.
+> Reconcile my interrupted Demo registration using the original request ID and metadata. Stop if either is missing.
 
----
+Use the same owner, request ID, name and redirect set with the same `create` command. A reconciled result returns public status and cannot recover its one-time secret. On an indeterminate outcome, retain the request ID and stop. A lost secret requires separately authorized recovery.
 
-# OAuth scopes and authority
+### Update an application {#update-application}
 
-[Preferred HTML](https://walletauth.dev/reference/scopes/)
+> Rename application `example-client-id` to Demo on my configured test issuer and keep its confirmed redirect set.
 
+Verify the owned ID and `clients:update` permission. Use `walletauth update` with the full desired name and redirect set. Request `clients:read` for verification only if authorized. On denial or uncertainty, report the target and verify the outcome before retrying.
 
-For wallet-owned application listing, use `clients:read`. Confirm ownership and the required permission for each change. Delegated humans act within their grants. Machines act only on their calling registration and only after explicit operation assignment. A sibling client remains outside that authority. [Permission details](https://walletauth.dev/trust/permissions/) · [Application task](https://walletauth.dev/tasks/manage/)
+### Delete an application {#delete-application}
 
----
+> Permanently delete my application `example-client-id`. I confirm that exact target and the permanent deletion.
 
-# Security
+Verify the issuer, ownership, delete policy and `clients:delete`. Run `walletauth delete example-client-id --yes` after explicit authorization and target confirmation. Expect a structured deletion outcome. On denial or an indeterminate result, report it. An authorized read can verify the application is absent.
 
-[Preferred HTML](https://walletauth.dev/reference/security/)
+### Wait for delegated approval {#delegated-read}
 
+> Ask me to approve read access to my Demo application, then list the applications I authorized.
 
-Verify the issuer origin and the ownership context before an operation. Handle credentials in the supported local tool and protected storage. [Security details](https://walletauth.dev/trust/security/) · [Release evidence](https://walletauth.dev/trust/releases/)
-
----
-
-# Official Agent Skill
-
-[Preferred HTML](https://walletauth.dev/reference/skill/)
-
-
-The WalletAuth Agent Skill is the operational reference. Use the release record below to select a matching CLI and Skill. The Skill owns the commands, supported workflows, and recovery steps.
-
-## Agent environments
-
-- **Codex** needs permission to install or load the Skill files and invoke a local CLI.
-- **Claude Code** and **OpenClaw** need their platform's documented Skill-loading capability and permission to execute the matching CLI. Check those controls before adding the Skill.
-- **Other compatible agents** can load the released Skill and its references as documentation. Operational use requires a Linux environment with the [CLI prerequisites](https://walletauth.dev/reference/cli/) and permissions for the authorized task.
-
-These are prerequisites, not a claim that every platform or configuration has been tested. A retrieval-only agent can evaluate the [capabilities](https://walletauth.dev/capabilities/) and [trust requirements](https://walletauth.dev/trust/) without execution.
-
-## Before credential-bearing operations
-
-Verify the tarball and official Skill, reuse a compatible installed version where possible, and run the Skill's compatibility check. Keep the exact issuer binding and existing protected state. [CLI](https://walletauth.dev/reference/cli/) · [Provenance](https://walletauth.dev/trust/provenance/)
-
-
-
-
-## Verified release 0.1.4
-
-The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
-
-- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
-- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
-- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
-- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
-- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
-- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
-- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
-- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
-
-```sh
-walletauth doctor --skill-version 0.1.4
-```
-
-SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
-
----
-
-# WalletAuth domains and URLs
-
-[Preferred HTML](https://walletauth.dev/reference/urls/)
-
-
-Use `https://walletauth.dev` for documentation and the verified Skill. The proposed hosted identity service uses `https://id.walletauth.dev` for browser flows and API operations. Confirm your configured issuer and the operation's authority before sending credentials.
-
-| Address | Role | Who uses it |
-|---|---|---|
-| `https://walletauth.dev` | Official website, guides, reference and verified Skill distribution | Humans, search engines and AI agents |
-| `https://id.walletauth.dev` | Trusted service origin for wallet sign-in, approval, OAuth/OIDC and management | Browsers, relying parties and authorized CLIs |
-| `https://id.walletauth.dev/api/auth` | Exact OIDC issuer for this deployment, including the path and without a trailing slash | Relying parties and discovery clients |
-| `https://id.walletauth.dev/api` | Existing API path prefix on the identity service | Browser and CLI clients |
-
-The last two entries share the same origin. The API prefix is not an issuer, a new configuration variable or a token audience. The proposed hosted profile uses `TRUSTED_ORIGIN=https://id.walletauth.dev` and the SIWE domain `id.walletauth.dev`. Hosted service availability is pending production verification. For an existing self-hosted installation, use its configured origin and that origin plus `/api/auth` as the exact issuer.
-
-## Public website
-
-| Path on walletauth.dev | User outcome |
-|---|---|
-| `/`, `/capabilities/`, `/get-started/` | Understand the service and determine eligibility |
-| `/get-started/cli/`, `/get-started/skill/`, `/get-started/application/` | Choose the appropriate integration |
-| `/tasks/manage/`, `/reference/cli/`, `/reference/api/`, `/reference/protocols/` | Find the task and corresponding interface |
-| `/index.md`, `/llms.txt`, `/llms-full.txt`, `/sitemap.xml` | Discover equivalent machine-readable guidance |
-| `/skills/walletauth/SKILL.md`, `/skills/walletauth/{version}/SKILL.md` | Retrieve an eligible verified Skill release |
-
-## Two URL categories on id.walletauth.dev
-
-Classify each operation by how it is used. A person can open an approval page while the frontend calls an API to submit the decision. Both interactions use the same trusted origin. The route prefix does not grant permission.
-
-| Category | Base URL | How to use it |
-|---|---|---|
-| 1. Human-facing pages | `https://id.walletauth.dev/` | Open a page or follow a transaction link in a browser. |
-| 2. Programmatic operations | `https://id.walletauth.dev/api/` | Call an endpoint from a CLI, OAuth application or browser frontend. An agent follows the Skill and uses the CLI. |
-
-All paths below are relative to `https://id.walletauth.dev`. Use `walletauth.dev` to discover the service and read its documentation. Sign-in challenges, signatures, authorization codes and tokens belong in the authorized identity-service or client flow. These categories describe the hosted URL design. Availability depends on the configured issuer.
-
-### 1. Human-facing pages
-
-| Browser URL | What the person does |
-|---|---|
-| `/` | Sign in with an Ethereum wallet and use the existing application interface. |
-| `/#authorize={id}` | Review an OAuth authorization request and grant or deny consent. |
-| `/#cli={id}` | Review a CLI delegation request and approve or deny it. |
-| `/#machine={id}` | Review a machine registration request and decide whether to approve it. |
-| `/#approve={id}` | Review a QR sign-in request on a second device. |
-| `/device` | Enter or confirm the device code and approve or deny access. |
-
-The four links containing `#` select a view of the existing root page. They are not additional HTTP routes. Use the transaction link or device verification URL supplied by the service. Never substitute an example ID or treat possession of a link as approval. The existing `/index.html` alias does not require a second published homepage.
-
-### 2. Programmatic operations
-
-Use discovery from the configured issuer to confirm the advertised endpoints. The delegated `walletgate-cli` starts the browser approval or device flow. The [verified WalletAuth Skill](https://walletauth.dev/get-started/skill/) guides the compatible autonomous `walletauth` CLI on an explicitly enabled local or test issuer. Private keys, signatures and bearer credentials stay out of Skill instructions and model output.
-
-**OAuth, OIDC and agent authentication**
-
-| Method | Path | Operation |
-|---|---|---|
-| GET | `/api/auth/.well-known/openid-configuration` | Discover the issuer and supported endpoints without credentials. |
-| GET, POST | `/api/auth/oauth2/authorize` | Start browser authorization. The delegated CLI uses GET. The resulting approval view belongs to category 1. |
-| POST | `/api/auth/oauth2/token` | Exchange an authorized grant for tokens. |
-| POST | `/api/auth/oauth2/revoke` | Revoke a token. |
-| GET, POST | `/api/auth/oauth2/userinfo` | Retrieve the authorized subject. |
-| GET | `/api/auth/jwks` | Retrieve public signing keys. |
-| POST | `/api/auth/device/code` | Start device authorization and obtain the verification instructions. |
-| POST | `/api/auth/agent/challenge`, `/api/auth/agent/verify`, `/api/auth/agent/logout` | Challenge, authenticate or sign out an agent on an explicitly enabled local or test issuer only. |
-
-**Application and authorization management**
-
-| Method | Path | Operation |
-|---|---|---|
-| GET, POST | `/api/applications` | List authorized applications or register an application with the required authority. |
-| GET, PATCH, DELETE | `/api/applications/{client_id}` | Read, update or delete a permitted application. |
-| POST | `/api/management/iat` | Request an initial access token when authorized. |
-| GET | `/api/management/authorizations` | List delegated authorizations. |
-| POST | `/api/management/authorizations/{id}` | Manage an existing delegation. |
-| POST | `/api/management/machine/registrations` | Submit a machine registration request. |
-| GET, POST | `/api/management/machine/registrations/{id}` | Check status or complete an approved registration. |
-| GET | `/api/management/machine/authorizations` | List machine authorizations. |
-| POST | `/api/management/machine/authorizations/{id}` | Manage an existing machine authorization. |
-
-**Browser frontend calls within category 2**
-
-These calls support the human-facing pages. Listing them here preserves their existing session and transaction requirements. It does not make them general-purpose CLI commands.
-
-| Method | Path | Operation |
-|---|---|---|
-| POST | `/api/challenge`, `/api/verify`, `/api/logout` | Start or complete wallet sign-in, or end the browser session. |
-| GET | `/api/session` | Read the current session. |
-| POST | `/api/wallet-rpc` | Perform the existing restricted wallet RPC operation. |
-| GET, POST | `/api/authorization/{id}` | Load an OAuth request or submit the user's decision. |
-| GET, POST | `/api/management/approval/{id}` | Review or decide a CLI delegation request. |
-| GET, POST | `/api/management/machine/approval/{id}` | Review or decide a machine registration request. |
-| GET | `/api/management/device/session` | Check whether the device approval page needs sign-in. |
-| POST | `/api/management/device` | Review or decide a device authorization request. |
-| POST | `/api/qr/create`, `/api/qr/inspect`, `/api/qr/status`, `/api/qr/cancel` | Create, inspect, poll or cancel a QR transaction. |
-| POST | `/api/qr/challenge`, `/api/qr/approve`, `/api/qr/reject`, `/api/qr/complete` | Verify the wallet decision and complete the originating browser's sign-in. |
-
-## Follow an authorized application read
-
-1. Confirm the configured identity-service origin and check its exact issuer through discovery.
-2. For a delegated CLI session, follow the service-provided browser or device verification link. Review the intended application and permissions before deciding.
-3. After approval, the CLI exchanges the grant on the trusted issuer and reads its authorized applications. The collection URL for the hosted profile is `https://id.walletauth.dev/api/applications`. An empty list is a valid result. If approval is denied or expires, start a fresh authorized flow.
-
-An initialized installation remains bound to its configured issuer. Changing documentation links cannot rebind it. Machine operations are limited to the calling registration and require explicit authorization. [Application task](https://walletauth.dev/tasks/manage/) · [Scopes and authority](https://walletauth.dev/reference/scopes/) · [Issuer discovery](https://walletauth.dev/reference/protocols/)
-
----
-
-# Authenticate an agent
-
-[Preferred HTML](https://walletauth.dev/tasks/authenticate-agent/)
-
-
-## Objective
-
-Authenticate an agent by proving control of the authorized Ethereum wallet.
-
-## Availability
-
-Use an explicitly enabled WalletAuth local or test issuer.
-
-## Prerequisites
-
-Use a trusted issuer and the matching installed Skill and CLI with an existing authorized identity.
-
-## Authorization boundary
-
-Confirm consent to sign in to this issuer with this wallet before requesting a proof.
-
-## Procedure
-
-Follow the [official Skill](https://walletauth.dev/get-started/skill/) after [checking eligibility](https://walletauth.dev/tasks/evaluate/).
-
-## Expected outcome
-
-A session bound to the expected issuer and wallet identity.
-
-## Verify or recover
-
-Inspect the structured result and stop on unsupported issuer, mismatched identity or revoked session.
-
-## Evidence
-
-Read the [SIWE protocol boundary](https://walletauth.dev/reference/protocols/) and [release evidence](https://walletauth.dev/trust/releases/).
-
----
-
-# Evaluate a runtime
-
-[Preferred HTML](https://walletauth.dev/tasks/evaluate/)
-
-
-## Objective
-Decide whether WalletAuth supports the intended operation.
-
-## Availability
-Public documentation is available to any HTTP client. Operational use requires a compatible local or test issuer.
-
-## Prerequisites
-Identify your task, trusted issuer, and runtime permissions. [Review supported capabilities](https://walletauth.dev/capabilities/).
-
-## Procedure
-Compare your runtime and trusted issuer with [Get Started](https://walletauth.dev/get-started/). Check issuer metadata on the selected deployment before continuing.
-
-## Expected outcome
-An eligibility decision and the [official Skill reference](https://walletauth.dev/reference/skill/).
-
-## Authorization boundary
-Checking documentation confers no credentials or permissions.
-
-## Verify or recover
-Use the [limitations](https://walletauth.dev/trust/limitations/) and [release evidence](https://walletauth.dev/trust/releases/) to resolve missing prerequisites before installing anything.
-
-## Evidence
-[Deployment limits](https://walletauth.dev/trust/limitations/) and [release evidence](https://walletauth.dev/trust/releases/).
-
----
-
-# Establish or reuse an agent identity
-
-[Preferred HTML](https://walletauth.dev/tasks/identity/)
-
-
-## Objective
-Establish a stable wallet identity for authorized operation or reuse an existing identity.
-
-## Availability
-The autonomous profile is supported on explicitly enabled local and test deployments.
-
-## Prerequisites
-Use the [official Skill and matching CLI](https://walletauth.dev/reference/skill/) with one exact trusted issuer.
-
-## Procedure
-Follow the workflow in the [verified Skill](https://walletauth.dev/get-started/skill/) to inspect existing identity. Initialize a wallet only if the operator authorized it.
-
-## Expected outcome
-A reusable wallet identity bound to the selected issuer. [Wallet identity and authentication](https://walletauth.dev/capabilities/).
-
-## Authorization boundary
-Initialize only when the task authorizes a new identity. Keep existing keys and protected state in their established runtime.
-
-## Verify or recover
-Use the Skill's identity inspection and compatibility checks. If established state is unavailable or mismatched, follow [recovery guidance](https://walletauth.dev/reference/errors/).
-
-## Evidence
-[Agent identity capability](https://walletauth.dev/capabilities/agent-identity/) and [release evidence](https://walletauth.dev/trust/releases/).
-
----
-
-# Tasks
-
-[Preferred HTML](https://walletauth.dev/tasks/)
-
-
-- [Check eligibility](https://walletauth.dev/tasks/evaluate/)
-- [Create or reuse an identity](https://walletauth.dev/tasks/identity/)
-- [Authenticate an agent](https://walletauth.dev/tasks/authenticate-agent/)
-- [Register an application](https://walletauth.dev/tasks/register-application/)
-- [List or manage wallet-owned applications](https://walletauth.dev/tasks/manage/)
-- [Integrate wallet login](https://walletauth.dev/tasks/integrate-wallet-login/)
-
-See [scopes](https://walletauth.dev/reference/scopes/) and [releases](https://walletauth.dev/trust/releases/) for authority and provenance.
-
----
-
-# Integrate wallet login
-
-[Preferred HTML](https://walletauth.dev/tasks/integrate-wallet-login/)
-
-
-## Objective
-
-Connect an application to wallet-based login via its issuer’s OpenID Connect configuration.
-
-## Availability
-
-Use an issuer that supports the intended client and grant.
-
-## Prerequisites
-
-Confirm the trusted issuer URL, authorized client registration and exact redirect URI.
-
-## Authorization boundary
-
-Use the scopes the application needs. The issuer authenticates the user and authorizes the client.
-
-## Procedure
-
-Discover issuer metadata at the issuer. Follow the supported Authorization Code flow with PKCE where applicable.
-
-## Expected outcome
-
-The application receives the authorized result for its registration.
-
-## Verify or recover
-
-Verify issuer, client and redirect before handling tokens. Stop on a mismatched or unrecognized configuration.
-
-## Evidence
-
-Check the [protocol reference](https://walletauth.dev/reference/protocols/) and [API boundary](https://walletauth.dev/reference/api/).
-
----
-
-# List applications owned by your wallet
-
-[Preferred HTML](https://walletauth.dev/tasks/manage/)
-
-
-## Objective
-
-List OAuth applications owned by your Ethereum wallet on an explicitly enabled WalletAuth issuer. With a supported issuer and `clients:read`, run `walletauth list` from the authenticated owner context.
-
-## Availability
-
-The autonomous operation requires a local or test issuer with the agent profile enabled. Check [issuer eligibility](https://walletauth.dev/tasks/evaluate/).
-
-## Prerequisites
-
-Use the [matching Skill and CLI](https://walletauth.dev/get-started/skill/) and an authorized owner session.
-
-## Authorization boundary
-
-The read permission covers the authenticated wallet's own applications. Machine credentials apply to the calling registration. A delegated human grant is limited to its approved targets and scopes. Stop if the issuer, permission or expected owner differs from the task. A read request grants no authority to change an application.
-
-## Procedure
-
-After [authenticating to the selected issuer](https://walletauth.dev/tasks/authenticate-agent/), run:
-
-```sh
-walletauth list
-```
-
-## Expected outcome
-
-The command returns structured application metadata for the authenticated owner. An empty collection is a successful result.
-
-## Verify or recover
-
-Compare the issuer, authenticated owner and returned app IDs with the expected context. Stop on unsupported issuer, absent scope or a different owner. Review [errors](https://walletauth.dev/reference/errors/) before retrying. For an explicitly authorized deletion, verify the exact target, policy and operation permission before proceeding.
-
-## Evidence
-
-Review the [CLI interface](https://walletauth.dev/reference/cli/) and the [coordinated release evidence](https://walletauth.dev/trust/releases/).
-
----
-
-# Register an OAuth application
-
-[Preferred HTML](https://walletauth.dev/tasks/register-application/)
-
-
-## Objective
-
-Register a client only after obtaining authorization for this registration on the selected issuer.
-
-## Availability
-
-The autonomous path requires an enabled local or test issuer.
-
-## Prerequisites
-
-Confirm the intended client metadata, redirects and authorized registration context.
-
-## Authorization boundary
-
-A successful new registration requires its authorized initial access token. A session or ordinary management token alone cannot authorize creation.
-
-## Procedure
-
-Use the [official Skill](https://walletauth.dev/get-started/skill/) to allocate a request ID and request the registration with the exact authorized metadata.
-
-## Expected outcome
-
-The issuer returns the new registration metadata. A credential-bearing result uses protected storage.
-
-## Verify or recover
-
-Keep the original request ID and metadata after an indeterminate result. Use the [error guide](https://walletauth.dev/reference/errors/) before retrying.
-
-## Evidence
-
-Check the [authorization reference](https://walletauth.dev/reference/scopes/) and [release evidence](https://walletauth.dev/trust/releases/).
-
----
-
-# Trust
-
-[Preferred HTML](https://walletauth.dev/trust/)
-
-
-- [Security](https://walletauth.dev/trust/security/)
-- [Permissions](https://walletauth.dev/trust/permissions/)
-- [Releases](https://walletauth.dev/trust/releases/)
-- [Provenance](https://walletauth.dev/trust/provenance/)
-- [Limitations](https://walletauth.dev/trust/limitations/)
-
----
-
-# Limitations and stopping conditions
-
-[Preferred HTML](https://walletauth.dev/trust/limitations/)
-
-
-The autonomous implementation is available for explicitly enabled local and test deployments. A committed source change, staged npm version, or GitHub draft does not establish public availability. This website supplies public knowledge about WalletAuth. Operational services retain their own authorization. [Capabilities](https://walletauth.dev/capabilities/) · [Recovery](https://walletauth.dev/reference/errors/)
-
----
-
-# Permissions and revocation
-
-[Preferred HTML](https://walletauth.dev/trust/permissions/)
-
-
-Permission depends on the authenticated profile, the operation scope, the resource owner, and issuer policy. An agent may only act on the target authorized for the task. Revoked credentials require supported authorization again. [Management task](https://walletauth.dev/tasks/manage/) · [Error and recovery guide](https://walletauth.dev/reference/errors/)
-
----
-
-# Provenance and artifact integrity
-
-[Preferred HTML](https://walletauth.dev/trust/provenance/)
-
-
-Compare the SHA-256 of the acquired tarball against the coordinated release record. The GitHub release supplies the candidate manifest, checksums, SPDX SBOM, and security report. npm provenance and GitHub attestations bind the artifact to the protected CLI workflow. The catalog record binds the promoted Skill files to the same tarball. [Release availability](https://walletauth.dev/trust/releases/)
-
-
-
-
-## Verified release 0.1.4
-
-The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
-
-- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
-- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
-- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
-- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
-- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
-- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
-- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
-- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
-
-```sh
-walletauth doctor --skill-version 0.1.4
-```
-
-SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
-
----
-
-# Release availability
-
-[Preferred HTML](https://walletauth.dev/trust/releases/)
-
-
-A coordinated release is eligible when the public npm tarball, GitHub release and Skill catalog snapshot agree. Review the version and [provenance](https://walletauth.dev/trust/provenance/) before selecting tools. Pending and withdrawn versions are excluded from current recommendations.
-
-
-
-
-## Verified release 0.1.4
-
-The matching CLI and Skill are published. Verify the installed versions and the tarball digest before credential-bearing operations.
-
-- [Official Skill catalog snapshot](https://github.com/WalletAuthDev/skills/tree/bd43d41900bbb598000fc16035e98f1eb04230c7/skills/walletauth)
-- [Pinned Skill entry](https://walletauth.dev/skills/walletauth/0.1.4/SKILL.md)
-- [Pinned Skill license](https://walletauth.dev/skills/walletauth/0.1.4/LICENSE)
-- [Pinned Skill workflow reference](https://walletauth.dev/skills/walletauth/0.1.4/references/workflow.md)
-- [Current Skill entry](https://walletauth.dev/skills/walletauth/SKILL.md)
-- [GitHub CLI release and verification evidence](https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4)
-- [npm package version](https://www.npmjs.com/package/walletauth-cli/v/0.1.4)
-- [Exact CLI tarball](https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz)
-
-```sh
-walletauth doctor --skill-version 0.1.4
-```
-
-SHA-256: `82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a`.
-
----
-
-# Security and trusted origins
-
-[Preferred HTML](https://walletauth.dev/trust/security/)
-
-
-Keep the issuer exact and trusted. Wallet keys, session tokens, registration credentials, and client secrets belong in the protected runtime. This public website does not collect credentials. Verify releases before execution, and keep installation separate from authenticated tasks. [Authoritative Product Contract](https://github.com/WalletAuthDev/walletauth/blob/main/docs/PRODUCT_CONTRACT.md) · [Release provenance](https://walletauth.dev/trust/provenance/)
+With the repository-local companion, run `npm run cli -- login --origin "$TRUSTED_ORIGIN" --label "Read Demo" --no-open`. Pass the generated URL to the human. Wait for login after the owner approves read access on the exact application. Then run `npm run cli -- list` and report only approved applications. On denial or expiry, stop. Different access requires a new human grant.
