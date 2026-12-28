@@ -3,10 +3,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="robots" content="index, follow" />
   
-<title>Get Started – WalletAuth</title>
+<title>Get started with WalletAuth – WalletAuth</title>
   <meta name="description" content="Install the verified WalletAuth CLI and matching Skill, then list authorized applications on a test issuer." /><link rel="canonical" href="https://walletauth.dev/get-started/" itemprop="url" />
 
-<meta property="og:title" content="Get Started">
+<meta property="og:title" content="Get started with WalletAuth">
 <meta
   property="og:description"
   content="
@@ -22,11 +22,11 @@
 
 
 
-	<meta itemprop="name" content="Get Started">
+	<meta itemprop="name" content="Get started with WalletAuth">
 	<meta itemprop="description" content="Install the verified WalletAuth CLI and matching Skill, then list authorized applications on a test issuer.">
-	<meta itemprop="wordCount" content="799">
+	<meta itemprop="wordCount" content="1031">
 	<meta name="twitter:card" content="summary">
-	<meta name="twitter:title" content="Get Started">
+	<meta name="twitter:title" content="Get started with WalletAuth">
 	<meta name="twitter:description" content="Install the verified WalletAuth CLI and matching Skill, then list authorized applications on a test issuer.">
 
     <link rel="preload" href="/css/compiled/main.min.3b276d05034aeb15d2c65aab712900688d62088e96788350c2cd46b330b801a5.css" as="style" integrity="sha256-OydtBQNK6xXSxlqrcSkAaI1iCI6WeINQws1GszC4AaU=" />
@@ -80,28 +80,57 @@
 
   <main id="content" class="walletauth-document ">
   <article class="content">
-    <h1>Get Started</h1>
+    <h1>Get started with WalletAuth</h1>
     <div id="walletauth-knowledge">
 
-    <p>Install the CLI and Skill, then use an existing or newly authorized test identity to list applications. A successful list may be empty.</p>
-<ol>
-<li><a href="#eligibility">Check eligibility</a></li>
-<li><a href="#verify-release">Verify the release</a></li>
-<li><a href="#install-cli">Install the CLI</a></li>
-<li><a href="#install-skill">Install the Skill</a></li>
-<li><a href="#check-compatibility">Check compatibility</a></li>
-<li><a href="#use-your-identity">Use your identity</a></li>
-<li><a href="#list-applications">List applications</a></li>
-</ol>
-<h2 data-hextra-search-id="eligibility">Check eligibility<span class="hx:absolute hx:-mt-20" id="eligibility"></span>
-    <a href="#eligibility" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>Use Linux, Node.js 22.22.0 or later, npm 10 or later for npm installation, and util-linux <code>flock</code>. Use a writable npm install location on <code>PATH</code>. Supported agent runtimes are Codex, Claude Code and OpenClaw. Check <code>node --version</code>, <code>npm --version</code>, <code>flock --version</code> and <code>npm prefix --global</code> first.</p>
-<p>Use the matching installed WalletAuth CLI in a Linux runtime. The operator enables autonomous management on a freshly initialized development or test WalletAuth deployment.</p>
-<p>Installation and software diagnostics can proceed without an issuer. Before any wallet action, get the exact trusted origin of an explicitly enabled local or test deployment from its operator. It uses HTTPS, or HTTP on loopback for development. A test issuer advertises the agent wallet-session grant under <code>&lt;origin&gt;/api/auth/.well-known/openid-configuration</code>. Stop if discovery, TLS trust, endpoint binding or eligibility fails. Use the origin you confirmed even if another issuer is available.</p>
-<h2 data-hextra-search-id="verify-release">Verify the release<span class="hx:absolute hx:-mt-20" id="verify-release"></span>
-    <a href="#verify-release" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>Use <code>walletauth-cli</code> version <code>0.1.4</code> and the matching WalletAuth Skill. The executable is <code>walletauth</code>. Check the reviewed release and compare the downloaded tarball hash with SHA-256 <code>82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a</code> before installing a file.</p>
+    <p>Install the WalletAuth CLI and Skill, then ask your agent to <strong>list the OAuth applications its wallet can read</strong>. You will see either authorized applications or a successful empty list. This exercise leaves every application unchanged.</p>
+<p><a href="#eligibility">Requirements</a> · <a href="#install-cli">Install the CLI</a> · <a href="#install-skill">Install the Skill</a> · <a href="#check-the-issuer">Check the issuer</a> · <a href="#use-your-identity">Choose an identity</a> · <a href="#list-applications">List applications</a> · <a href="#reuse-the-identity">Reuse the identity</a></p>
+<h2 data-hextra-search-id="eligibility">Requirements<span class="hx:absolute hx:-mt-20" id="eligibility"></span>
+    <a href="#eligibility" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>You can install and check the software without signing in. For the wallet steps, obtain the exact origin of a trusted, freshly initialized development or test WalletAuth deployment with autonomous access enabled by its operator.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Requirement</th>
+					<th>Check</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Linux</td>
+					<td><code>uname -s</code> prints <code>Linux</code></td>
+			</tr>
+			<tr>
+					<td>Node.js 22.22.0 or later</td>
+					<td><code>node --version</code></td>
+			</tr>
+			<tr>
+					<td>npm 10 or later</td>
+					<td><code>npm --version</code></td>
+			</tr>
+			<tr>
+					<td>util-linux <code>flock</code> with <code>-w</code> and <code>-E</code></td>
+					<td><code>flock --help</code></td>
+			</tr>
+			<tr>
+					<td>A writable npm installation prefix with its <code>bin</code> directory on <code>PATH</code></td>
+					<td><code>npm prefix --global</code></td>
+			</tr>
+			<tr>
+					<td>A supported agent runtime</td>
+					<td>Codex, Claude Code or OpenClaw</td>
+			</tr>
+	</tbody>
+</table>
+<p>Use a private Linux user account with persistent storage. Keep wallet state outside the project and Skill directories. Keep keys, signatures, session cookies, tokens and client secrets out of chats and logs.</p>
+<h2 data-hextra-search-id="install-cli">Install the CLI<span class="hx:absolute hx:-mt-20" id="install-cli"></span>
+    <a href="#install-cli" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>This walkthrough pairs <strong><code>walletauth-cli@0.1.4</code></strong> with <strong>WalletAuth Skill <code>0.1.4</code></strong>. The command installed by npm is <code>walletauth</code>.</p>
+<h3 data-hextra-search-id="verify-release">Verify the release<span class="hx:absolute hx:-mt-20" id="verify-release"></span>
+    <a href="#verify-release" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Review the <a href="https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4" target="_blank" rel="noopener">GitHub release and provenance</a> and <a href="https://www.npmjs.com/package/walletauth-cli/v/0.1.4" target="_blank" rel="noopener">npm package</a>. For installation from a file, download the <a href="https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz" target="_blank" rel="noopener">release archive</a> and verify its exact bytes in the download directory.</p>
 <div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
 
-<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>sha256sum walletauth-cli-0.1.4.tgz</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>printf <span style="color:#e6db74">&#39;%s  %s\n&#39;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>  <span style="color:#e6db74">&#39;82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a&#39;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span>  <span style="color:#e6db74">&#39;walletauth-cli-0.1.4.tgz&#39;</span> | sha256sum --check -</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
   <button
     class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
     title="Copy code"
@@ -113,9 +142,9 @@
   </button>
 </div>
 </div>
-<p>The <a href="https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4" target="_blank" rel="noopener">approved GitHub release</a> provides checksums, the candidate, SBOM and provenance. The <a href="https://www.npmjs.com/package/walletauth-cli/v/0.1.4" target="_blank" rel="noopener">npm version</a>, <a href="https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz" target="_blank" rel="noopener">exact tarball</a> and <a href="/skills/walletauth/0.1.4/SKILL.md">complete pinned Skill</a> refer to this same release. Check the installed CLI version before wallet use.</p>
-<h2 data-hextra-search-id="install-cli">Install the CLI<span class="hx:absolute hx:-mt-20" id="install-cli"></span>
-    <a href="#install-cli" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+<p>Continue with a file install only if the output ends in <code>OK</code>. Stop if the checksum or version differs.</p>
+<h3 data-hextra-search-id="install-from-npm">Install from npm<span class="hx:absolute hx:-mt-20" id="install-from-npm"></span>
+    <a href="#install-from-npm" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
 
 <div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>npm install --global --ignore-scripts walletauth-cli@0.1.4
 </span></span><span style="display:flex;"><span>walletauth --version</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
@@ -130,14 +159,14 @@
   </button>
 </div>
 </div>
-<p>Expect <code>0.1.4</code>. If npm’s global prefix is unwritable, use <code>npm install --global --prefix &quot;$USER_CLI_PREFIX&quot; --ignore-scripts walletauth-cli@0.1.4</code> with an absolute path you own, then add its <code>bin</code> directory to <code>PATH</code>. If the executable is missing or the version differs, check <code>command -v walletauth</code> and the selected prefix before continuing.</p>
-<h2 data-hextra-search-id="install-skill">Install the Skill<span class="hx:absolute hx:-mt-20" id="install-skill"></span>
-    <a href="#install-skill" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>Run the command for your runtime from the project root after installing the matching CLI. The complete Skill consists of <code>SKILL.md</code>, <code>LICENSE</code> and <code>references/workflow.md</code>.</p>
+<p>For a verified local file, replace the npm install command with <code>npm install --global --ignore-scripts ./walletauth-cli-0.1.4.tgz</code>. Use one installation method. Expect <code>0.1.4</code>.</p>
+<p>If npm’s global prefix is unwritable, use a private prefix instead. Keep the same <code>PATH</code> in the agent’s environment.</p>
 <div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
 
-<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth setup skills --agent codex --scope project
-</span></span><span style="display:flex;"><span>walletauth setup skills --agent claude-code --scope project
-</span></span><span style="display:flex;"><span>walletauth setup skills --agent openclaw --scope project</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>export PATH<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span>$HOME<span style="color:#e6db74">/.local/bin:</span>$PATH<span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>npm install --global --prefix <span style="color:#e6db74">&#34;</span>$HOME<span style="color:#e6db74">/.local&#34;</span> --ignore-scripts walletauth-cli@0.1.4
+</span></span><span style="display:flex;"><span>command -v walletauth
+</span></span><span style="display:flex;"><span>walletauth --version</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
   <button
     class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
     title="Copy code"
@@ -149,9 +178,52 @@
   </button>
 </div>
 </div>
-<p>Choose one command. Project scope uses <code>.agents/skills/walletauth</code> for Codex, <code>.claude/skills/walletauth</code> for Claude Code, and <code>skills/walletauth</code> for OpenClaw. User scope is available through <code>--global</code> or <code>--scope user</code>. It uses each runtime’s approved user directory. Inspect the <code>skill_path</code> in the setup result and verify that the three files are present. Reopen the agent session in the selected project and check that it can locate <code>walletauth</code>. Setup copies the complete Skill and reports the installed path without initializing a wallet or signing in.</p>
-<h2 data-hextra-search-id="check-compatibility">Check compatibility<span class="hx:absolute hx:-mt-20" id="check-compatibility"></span>
-    <a href="#check-compatibility" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+<h2 data-hextra-search-id="install-skill">Install the Skill<span class="hx:absolute hx:-mt-20" id="install-skill"></span>
+    <a href="#install-skill" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>Run <strong>one</strong> setup command from the project root. For Codex, use the following command.</p>
+<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth setup skills --agent codex --scope project</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+  <button
+    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+    title="Copy code"
+    aria-label="Copy code"
+    data-copied-label="Copied!"
+  >
+    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
+<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
+  </button>
+</div>
+</div>
+<table>
+	<thead>
+			<tr>
+					<th>Runtime</th>
+					<th>Project installation</th>
+					<th>Expected directory</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Codex</td>
+					<td>Command above</td>
+					<td><code>.agents/skills/walletauth</code></td>
+			</tr>
+			<tr>
+					<td>Claude Code</td>
+					<td><code>walletauth setup skills --agent claude-code --scope project</code></td>
+					<td><code>.claude/skills/walletauth</code></td>
+			</tr>
+			<tr>
+					<td>OpenClaw</td>
+					<td><code>walletauth setup skills --agent openclaw --scope project</code></td>
+					<td><code>skills/walletauth</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>For installation across your projects, replace <code>--scope project</code> with <code>--scope user</code> or <code>--global</code>. Check the returned <code>skill_path</code> for <code>SKILL.md</code>, <code>LICENSE</code> and <code>references/workflow.md</code>. Reopen the project in a fresh agent session and confirm it can find the <code>walletauth</code> Skill. Setup creates no wallet and requests no signature.</p>
+<h3 data-hextra-search-id="check-compatibility">Check compatibility<span class="hx:absolute hx:-mt-20" id="check-compatibility"></span>
+    <a href="#check-compatibility" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Run the software check before using credentials.</p>
+<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
 
 <div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth doctor --skill-version 0.1.4</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
   <button
@@ -165,13 +237,10 @@
   </button>
 </div>
 </div>
-<p>A compatible installation returns JSON with <code>status</code> set to <code>success</code> and <code>version</code> set to <code>0.1.4</code>. With a confirmed local or test origin, add <code>--origin &quot;$TRUSTED_ORIGIN&quot;</code> to check issuer eligibility anonymously. A mismatch exits nonzero. Stop before using any wallet and install the reviewed matching version. If the test profile is disabled or the origin fails discovery, ask the operator to confirm the intended deployment. Preserve the existing profile.</p>
-<h2 data-hextra-search-id="use-your-identity">Use your identity<span class="hx:absolute hx:-mt-20" id="use-your-identity"></span>
-    <a href="#use-your-identity" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p><strong>Returning user.</strong> Run <code>walletauth identity</code> and compare its public <code>agent_id</code> and <code>issuer</code> with your expected profile. It inspects the existing runtime. Reopen another agent session with the same protected state and repeat <code>walletauth identity</code> to confirm reuse. The displayed <code>agent_id</code> is a public project identifier. A verified user’s canonical OIDC <code>sub</code> is the lowercase Ethereum address.</p>
-<p><strong>New identity.</strong> Only when the operator explicitly requests creation, confirm and set <code>TRUSTED_ORIGIN</code> to the enabled test service and run:</p>
+<p>Look for these fields in the result. Additional diagnostic fields may appear.</p>
 <div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
 
-<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth init --origin <span style="color:#e6db74">&#34;</span>$TRUSTED_ORIGIN<span style="color:#e6db74">&#34;</span></span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{<span style="color:#f92672">&#34;status&#34;</span>:<span style="color:#e6db74">&#34;success&#34;</span>,<span style="color:#f92672">&#34;version&#34;</span>:<span style="color:#e6db74">&#34;0.1.4&#34;</span>}</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
   <button
     class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
     title="Copy code"
@@ -183,37 +252,162 @@
   </button>
 </div>
 </div>
-<p><code>init</code> protects the wallet state on disk and returns public identity metadata. It refuses to switch an existing runtime to a different issuer. Keep protected state outside the project and Skill directories. A failed check does not authorize replacing it.</p>
+<h2 data-hextra-search-id="check-the-issuer">Check the issuer<span class="hx:absolute hx:-mt-20" id="check-the-issuer"></span>
+    <a href="#check-the-issuer" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>The <strong>origin</strong> is the service address supplied by your operator. The <strong>issuer</strong> includes the additional path <code>/api/auth</code>. Enter only the origin, without a trailing slash, path, query or fragment. HTTPS is required except for local loopback development. The public documentation site, <code>walletauth.dev</code>, is never the origin for this exercise.</p>
+<p>In Bash, enter the confirmed origin when prompted.</p>
+<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>read -r -p <span style="color:#e6db74">&#39;Trusted test origin: &#39;</span> TRUSTED_ORIGIN
+</span></span><span style="display:flex;"><span>walletauth doctor --skill-version 0.1.4 --origin <span style="color:#e6db74">&#34;</span>$TRUSTED_ORIGIN<span style="color:#e6db74">&#34;</span></span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+  <button
+    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+    title="Copy code"
+    aria-label="Copy code"
+    data-copied-label="Copied!"
+  >
+    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
+<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
+  </button>
+</div>
+</div>
+<p>The CLI checks <code>/api/auth/.well-known/openid-configuration</code> anonymously. The issuer, token endpoint and revocation endpoint must match the trusted deployment. The server must advertise <code>urn:walletgate:oauth:grant-type:wallet-session</code>. If discovery fails, stop here and confirm the deployment with the operator.</p>
+<h2 data-hextra-search-id="use-your-identity">Choose an identity<span class="hx:absolute hx:-mt-20" id="use-your-identity"></span>
+    <a href="#use-your-identity" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>First check whether the runtime has a wallet.</p>
+<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth identity</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+  <button
+    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+    title="Copy code"
+    aria-label="Copy code"
+    data-copied-label="Copied!"
+  >
+    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
+<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
+  </button>
+</div>
+</div>
+<p><strong>Returning agent.</strong> Compare the public <code>agent_id</code>, <code>address</code> and <code>issuer</code> with the expected profile. Continue with the existing identity when they match. If the wallet is unreadable, the issuer differs or you expected a profile but found none, stop and inspect the protected state location with the operator.</p>
+<p><strong>New agent.</strong> Only when the operator has confirmed an unused runtime and explicitly requested a new identity, initialize it once.</p>
+<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth init --origin <span style="color:#e6db74">&#34;</span>$TRUSTED_ORIGIN<span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>walletauth identity</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+  <button
+    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+    title="Copy code"
+    aria-label="Copy code"
+    data-copied-label="Copied!"
+  >
+    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
+<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
+  </button>
+</div>
+</div>
+<p>The CLI keeps the wallet key locally. The following example uses a fictional host and public address.</p>
+<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;status&#34;</span>: <span style="color:#e6db74">&#34;success&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;agent_id&#34;</span>: <span style="color:#e6db74">&#34;0x1111111111111111111111111111111111111111@id.example.test&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;address&#34;</span>: <span style="color:#e6db74">&#34;0x1111111111111111111111111111111111111111&#34;</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;chain_id&#34;</span>: <span style="color:#ae81ff">1</span>,
+</span></span><span style="display:flex;"><span>  <span style="color:#f92672">&#34;issuer&#34;</span>: <span style="color:#e6db74">&#34;https://id.example.test/api/auth&#34;</span>
+</span></span><span style="display:flex;"><span>}</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+  <button
+    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+    title="Copy code"
+    aria-label="Copy code"
+    data-copied-label="Copied!"
+  >
+    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
+<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
+  </button>
+</div>
+</div>
+<p>The <code>agent_id</code> is a public WalletAuth label. For a verified user, the OIDC subject (<code>sub</code>) is the lowercase Ethereum address. An application registered by this wallet receives its own separate <code>client_id</code>.</p>
 <h2 data-hextra-search-id="list-applications">List applications<span class="hx:absolute hx:-mt-20" id="list-applications"></span>
-    <a href="#list-applications" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>In your agent session, invoke the WalletAuth Skill and ask:</p>
+    <a href="#list-applications" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>In the agent session with the Skill installed, send this prompt.</p>
 <blockquote>
-  <p>Use the WalletAuth Skill with my existing test identity. Sign in to its configured issuer if needed, then list the applications I can read. Return only their names and client IDs. If the issuer or permission is missing, explain what I need. Do not create or change anything.</p>
+  <p>Use the WalletAuth Skill with my existing test identity. Check the configured issuer and sign in if necessary. List only applications I can read. Return each name and client ID. If access is missing, explain why and stop. Do not create a wallet or change any application.</p>
 
 </blockquote>
-<p>The Skill uses <code>walletauth login</code> when needed and runs <code>walletauth list</code> with the caller’s read authority. The profile’s issuer and owner must match the task. Compare the names and client IDs with the expected test applications.</p>
+<p>The Skill checks the selected identity. The CLI signs a Sign-In with Ethereum (SIWE) challenge if needed and requests <code>clients:read</code> for <code>walletauth list</code>. The service checks the wallet and its permission before returning applications.</p>
 <table>
 	<thead>
 			<tr>
-					<th>Outcome</th>
-					<th>Agent response</th>
+					<th>Result</th>
+					<th>What the agent should report</th>
 			</tr>
 	</thead>
 	<tbody>
 			<tr>
 					<td>Authorized applications</td>
-					<td><code>Example application · example-client-id</code></td>
+					<td>For example, <strong>Demo</strong> · <code>example-client-id</code>. Compare with your known test registrations.</td>
 			</tr>
 			<tr>
-					<td>Successful empty result</td>
-					<td><code>No authorized applications</code></td>
+					<td>Successful empty list</td>
+					<td>“No authorized applications.” This is a valid first result for a new identity.</td>
 			</tr>
 			<tr>
-					<td>Issuer or access denied</td>
-					<td>Report the missing origin, eligibility or <code>clients:read</code> authority. Stop without listing or making changes.</td>
+					<td>Permission denied</td>
+					<td>“The issuer denied read access.” Preserve the profile and ask the operator to check <code>clients:read</code>.</td>
+			</tr>
+			<tr>
+					<td>Unavailable issuer</td>
+					<td>“I could not verify the test issuer.” Stop before signing or switching services.</td>
 			</tr>
 	</tbody>
 </table>
-<p>Run <code>walletauth logout</code> to end the current session. Use <code>walletauth identity</code> in a later session to confirm the same identity, then sign in again if needed. If logout fails, report it and keep the protected state for recovery.</p>
+<h2 data-hextra-search-id="reuse-the-identity">Reuse the identity<span class="hx:absolute hx:-mt-20" id="reuse-the-identity"></span>
+    <a href="#reuse-the-identity" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>End the current session when you are finished.</p>
+<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth logout</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+  <button
+    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+    title="Copy code"
+    aria-label="Copy code"
+    data-copied-label="Copied!"
+  >
+    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
+<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
+  </button>
+</div>
+</div>
+<p>After a confirmed logout, reopen the agent with the same private state and run <code>walletauth identity</code>. Compare the issuer and wallet address with the earlier result. They should match. A new authorized task can start a new session with that wallet.</p>
+<h2 data-hextra-search-id="troubleshooting">Troubleshooting<span class="hx:absolute hx:-mt-20" id="troubleshooting"></span>
+    <a href="#troubleshooting" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><table>
+	<thead>
+			<tr>
+					<th>Symptom</th>
+					<th>What to do</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Wrong executable or Skill version</td>
+					<td>Inspect <code>command -v walletauth</code> and the reported <code>skill_path</code>. Install the matching pair and reopen the project.</td>
+			</tr>
+			<tr>
+					<td>Agent cannot find its Skill</td>
+					<td>Confirm the selected runtime, install scope and all three files. Restart the session from the project root.</td>
+			</tr>
+			<tr>
+					<td>Discovery or TLS check failed</td>
+					<td>Check the exact origin, certificate trust and enabled test profile with the operator. Keep certificate verification enabled.</td>
+			</tr>
+			<tr>
+					<td>Identity differs after restart</td>
+					<td>Check the Linux account and <code>$XDG_STATE_HOME/walletgate</code> or <code>~/.local/state/walletgate</code>. Preserve the files.</td>
+			</tr>
+			<tr>
+					<td>Logout could not be confirmed</td>
+					<td>Keep recovery state and report that the session may still be active.</td>
+			</tr>
+	</tbody>
+</table>
+<p><a href="/">Home</a> · <a href="/skills/">More Skill prompts</a> · <a href="/cli/">CLI reference</a> · <a href="/api/">API reference</a> · <a href="https://walletauth.dev/get-started/" target="_blank" rel="noopener">Published setup guide</a></p>
 
     </div>
 <p class="walletauth-formats"><a href="/get-started/index.md">View Markdown</a> · <a href="/llms.txt">Agent index</a></p>
@@ -264,7 +458,7 @@
     </div>
   </dialog>
     <script defer src="/js/main.min.5c357b01a945303dbe708ab57bbba3bc1fe1e0767227bad15b30200bff620b63.js" integrity="sha256-XDV7AalFMD2&#43;cIq1e7ujvB/h4HZyJ7rRWzAgC/9iC2M="></script>
-<script defer src="/js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js" integrity="sha256-Qz6UGopXPruZMfwW/HUmara5P1aawvtPPcZoguBBb0w=" crossorigin="anonymous"></script><script defer src="/en.search.min.4c9b2fc75692ba2d0cec141840fba7a5ec3ae27655fd40e960542eba9f83f5b3.js" integrity="sha256-TJsvx1aSui0M7BQYQPunpew64nZV/UDpYFQuup&#43;D9bM="></script>
+<script defer src="/js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js" integrity="sha256-Qz6UGopXPruZMfwW/HUmara5P1aawvtPPcZoguBBb0w=" crossorigin="anonymous"></script><script defer src="/en.search.min.66966dfb0fae9f6c2400000cd6f60a0708d18e068e3a21a3020098f55a67cd4f.js" integrity="sha256-ZpZt&#43;w&#43;un2wkAAAM1vYKBwjRjgaOOiGjAgCY9VpnzU8="></script>
     <script defer src="/en.search-dialog.min.fda123910557b5b3a328696105af51f85abc3cfc6784387c49b11b5b857b256f.js" integrity="sha256-/aEjkQVXtbOjKGlhBa9R&#43;Fq8PPxnhDh8SbEbW4V7JW8="></script>
   </body>
 </html>

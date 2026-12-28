@@ -2,14 +2,14 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://walletauth.dev/get-started/</loc>
+  </url><url>
+    <loc>https://walletauth.dev/</loc>
+  </url><url>
     <loc>https://walletauth.dev/api/</loc>
   </url><url>
     <loc>https://walletauth.dev/cli/</loc>
   </url><url>
-    <loc>https://walletauth.dev/get-started/</loc>
-  </url><url>
     <loc>https://walletauth.dev/skills/</loc>
-  </url><url>
-    <loc>https://walletauth.dev/</loc>
   </url>
 </urlset>

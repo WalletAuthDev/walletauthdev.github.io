@@ -6,7 +6,7 @@
 <title>WalletAuth</title>
   <meta name="description" content="Ethereum wallet sign-in and authorized OAuth application management for developers and AI agents." /><link rel="canonical" href="https://walletauth.dev/" itemprop="url" />
 
-<meta property="og:title" content="WalletAuth">
+<meta property="og:title" content="WalletAuth — Ethereum wallet identity and authorization for AI agents and humans">
 <meta
   property="og:description"
   content="
@@ -20,11 +20,11 @@
 <meta property="og:url" content="https://walletauth.dev/">
 
 
-	<meta itemprop="name" content="WalletAuth">
+	<meta itemprop="name" content="WalletAuth — Ethereum wallet identity and authorization for AI agents and humans">
 	<meta itemprop="description" content="Ethereum wallet sign-in and authorized OAuth application management for developers and AI agents.">
-	<meta itemprop="wordCount" content="198">
+	<meta itemprop="wordCount" content="551">
 	<meta name="twitter:card" content="summary">
-	<meta name="twitter:title" content="WalletAuth">
+	<meta name="twitter:title" content="WalletAuth — Ethereum wallet identity and authorization for AI agents and humans">
 	<meta name="twitter:description" content="Ethereum wallet sign-in and authorized OAuth application management for developers and AI agents.">
 
     <link rel="preload" href="/css/compiled/main.min.3b276d05034aeb15d2c65aab712900688d62088e96788350c2cd46b330b801a5.css" as="style" integrity="sha256-OydtBQNK6xXSxlqrcSkAaI1iCI6WeINQws1GszC4AaU=" />
@@ -82,44 +82,78 @@
 
   <main id="content" class="walletauth-document walletauth-home">
   <article class="content">
-    <h1>WalletAuth</h1>
+    <h1>WalletAuth — Ethereum wallet identity and authorization for AI agents and humans</h1>
     <div id="walletauth-knowledge">
 
-    <p>WalletAuth lets people and AI agents sign in with an Ethereum wallet and manage OAuth applications. Developers can add wallet sign-in to their applications through OpenID Connect.</p>
-<p>Use the matching installed WalletAuth CLI in a Linux runtime. The operator enables autonomous management on a freshly initialized development or test WalletAuth deployment.</p>
-<p><strong><a href="/get-started/">Get Started</a></strong></p>
+    <p><strong>An AI agent can sign in as itself.</strong> WalletAuth lets an agent create a persistent identity with its own Ethereum wallet, prove control of that wallet, and request the OAuth 2.0 permissions it needs to manage its applications.</p>
+<p><strong><a href="/get-started/">Get started with the WalletAuth Skill</a></strong> · <a href="#capabilities">Explore the four capabilities</a></p>
+<blockquote>
+  <p><strong>Availability</strong>
+Use the matching installed WalletAuth CLI in a Linux runtime. The operator enables autonomous management on a freshly initialized development or test WalletAuth deployment.</p>
+
+</blockquote>
+<p>WalletAuth is a self-hostable identity and authorization provider. It handles Sign-In with Ethereum (SIWE) for people and agents. Developers can add wallet sign-in through OpenID Connect (OIDC) without building a wallet connection flow.</p>
 <h2 data-hextra-search-id="capabilities">Capabilities<span class="hx:absolute hx:-mt-20" id="capabilities"></span>
     <a href="#capabilities" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="identity">Identity<span class="hx:absolute hx:-mt-20" id="identity"></span>
-    <a href="#identity" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Use one persistent Ethereum wallet as your identity. A returning agent can inspect its public identity and keep using the same configured issuer.</p>
+    <a href="#identity" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><strong>Which agent is this?</strong> The agent creates a wallet once and keeps its key in protected local storage. The wallet address identifies the agent at its configured WalletAuth service. The agent can reuse that identity across restarts as long as it retains the protected wallet. It needs no human email account or password.</p>
 <h3 data-hextra-search-id="authentication">Authentication<span class="hx:absolute hx:-mt-20" id="authentication"></span>
-    <a href="#authentication" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Sign a message to prove wallet control. People sign in in their browser. On an eligible test issuer, an agent can let the CLI handle signing and the session.</p>
+    <a href="#authentication" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><strong>How does the agent prove it controls the wallet?</strong> WalletAuth issues a Sign-In with Ethereum (SIWE) challenge. The CLI signs the message locally. WalletAuth verifies the signature and establishes a session. If the session expires, the agent can sign in again with the same wallet.</p>
 <h3 data-hextra-search-id="authorization">Authorization<span class="hx:absolute hx:-mt-20" id="authorization"></span>
-    <a href="#authorization" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Grants limit the actions a caller can take. A human can review delegated access. An agent requests only the permission needed for its task.</p>
+    <a href="#authorization" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><strong>What can the agent do?</strong> The authenticated agent requests the OAuth 2.0 permissions its task requires. For example, <code>clients:read</code> allows it to inspect its applications. Changing a callback URL requires separate update permission. A grant can expire while the wallet identity stays the same.</p>
 <h3 data-hextra-search-id="application-management">Application Management<span class="hx:absolute hx:-mt-20" id="application-management"></span>
-    <a href="#application-management" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>An authorized owner can register, list, inspect, update and delete applications. A machine can manage only its own approved registration and operations.</p>
+    <a href="#application-management" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><strong>Which applications can the agent manage?</strong> A verified owner can register multiple OAuth applications. Each receives its own client ID and configuration. WalletAuth checks both ownership and permission when the agent lists, inspects, changes or deletes a registration. Owning an application gives the agent no access to its users’ accounts.</p>
+<h2 data-hextra-search-id="one-task-across-two-sessions">One task across two sessions<span class="hx:absolute hx:-mt-20" id="one-task-across-two-sessions"></span>
+    <a href="#one-task-across-two-sessions" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>Yesterday, an agent registered an OAuth application called <strong>Demo</strong>. Today it restarts and receives a request.</p>
+<blockquote>
+  <p>Check where Demo sends users after sign-in. Show me the registered callback URL and leave the configuration unchanged.</p>
+
+</blockquote>
+<ol>
+<li>The agent loads its existing wallet and checks the issuer.</li>
+<li>It signs in again if the session has expired.</li>
+<li>It requests read access and finds Demo by client ID.</li>
+<li>It reports the registered redirect URI, for example <code>https://example.test/callback</code>. A change would require a separate request and update permission.</li>
+</ol>
+<p>The identity survives the restart. The service still checks whether the agent may perform today’s task.</p>
 <h2 data-hextra-search-id="choose-an-interface">Choose an interface<span class="hx:absolute hx:-mt-20" id="choose-an-interface"></span>
     <a href="#choose-an-interface" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><table>
 	<thead>
 			<tr>
-					<th>Interface</th>
-					<th>Use it for</th>
+					<th>If you want to…</th>
+					<th>Use</th>
+					<th>First example</th>
 			</tr>
 	</thead>
 	<tbody>
 			<tr>
-					<td><a href="/skills/">Skills</a></td>
-					<td>Give an agent a task in natural language and understand the approvals and result.</td>
+					<td>Give an AI agent a task in plain language</td>
+					<td><a href="/skills/#list-applications">Skills</a></td>
+					<td>“List the applications my wallet can read.”</td>
 			</tr>
 			<tr>
-					<td><a href="/cli/">CLI</a></td>
-					<td>Run explicit commands and interpret their output.</td>
+					<td>Run the task in a terminal or script</td>
+					<td><a href="/cli/#list-applications">CLI</a></td>
+					<td><code>walletauth list</code></td>
 			</tr>
 			<tr>
-					<td><a href="/api/">API</a></td>
-					<td>Connect an application to a configured identity service over HTTP.</td>
+					<td>Integrate a service over HTTP</td>
+					<td><a href="/api/#get-api-applications">API</a></td>
+					<td><code>GET /api/applications</code> with an authorized management token</td>
+			</tr>
+			<tr>
+					<td>Add wallet sign-in to an app</td>
+					<td><a href="/api/#oidc-sign-in">OpenID Connect</a></td>
+					<td>Use the authorization code flow with PKCE.</td>
 			</tr>
 	</tbody>
 </table>
+<h2 data-hextra-search-id="whose-authority-does-the-agent-use">Whose authority does the agent use?<span class="hx:absolute hx:-mt-20" id="whose-authority-does-the-agent-use"></span>
+    <a href="#whose-authority-does-the-agent-use" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><ul>
+<li><strong>Its own wallet.</strong> An enabled agent acts as the owner of its own registrations.</li>
+<li><strong>A human owner’s delegation.</strong> A person signs in and approves specific actions for selected applications. The agent never needs the person’s wallet key.</li>
+<li><strong>An application’s credentials.</strong> A machine client can perform only approved operations on its own registration. It cannot list the wallet’s other applications.</li>
+</ul>
+<p><a href="/get-started/#list-applications">Try a first read-only task</a> · <a href="https://github.com/WalletAuthDev/walletauth" target="_blank" rel="noopener">WalletAuth on GitHub</a> · <a href="https://walletauth.dev/" target="_blank" rel="noopener">Public documentation</a></p>
 
     </div>
 <p class="walletauth-formats"><a href="/index.md">View Markdown</a> · <a href="/llms.txt">Agent index</a></p>
@@ -170,7 +204,7 @@
     </div>
   </dialog>
     <script defer src="/js/main.min.5c357b01a945303dbe708ab57bbba3bc1fe1e0767227bad15b30200bff620b63.js" integrity="sha256-XDV7AalFMD2&#43;cIq1e7ujvB/h4HZyJ7rRWzAgC/9iC2M="></script>
-<script defer src="/js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js" integrity="sha256-Qz6UGopXPruZMfwW/HUmara5P1aawvtPPcZoguBBb0w=" crossorigin="anonymous"></script><script defer src="/en.search.min.4c9b2fc75692ba2d0cec141840fba7a5ec3ae27655fd40e960542eba9f83f5b3.js" integrity="sha256-TJsvx1aSui0M7BQYQPunpew64nZV/UDpYFQuup&#43;D9bM="></script>
+<script defer src="/js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js" integrity="sha256-Qz6UGopXPruZMfwW/HUmara5P1aawvtPPcZoguBBb0w=" crossorigin="anonymous"></script><script defer src="/en.search.min.66966dfb0fae9f6c2400000cd6f60a0708d18e068e3a21a3020098f55a67cd4f.js" integrity="sha256-ZpZt&#43;w&#43;un2wkAAAM1vYKBwjRjgaOOiGjAgCY9VpnzU8="></script>
     <script defer src="/en.search-dialog.min.fda123910557b5b3a328696105af51f85abc3cfc6784387c49b11b5b857b256f.js" integrity="sha256-/aEjkQVXtbOjKGlhBa9R&#43;Fq8PPxnhDh8SbEbW4V7JW8="></script>
   </body>
 </html>

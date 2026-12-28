@@ -3,10 +3,10 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="robots" content="index, follow" />
   
-<title>Skills – WalletAuth</title>
+<title>WalletAuth Skills for AI agents – WalletAuth</title>
   <meta name="description" content="Use the released WalletAuth Skill or the repository-local human-delegated companion for authorized tasks." /><link rel="canonical" href="https://walletauth.dev/skills/" itemprop="url" />
 
-<meta property="og:title" content="Skills">
+<meta property="og:title" content="WalletAuth Skills for AI agents">
 <meta
   property="og:description"
   content="
@@ -22,11 +22,11 @@
 
 
 
-	<meta itemprop="name" content="Skills">
+	<meta itemprop="name" content="WalletAuth Skills for AI agents">
 	<meta itemprop="description" content="Use the released WalletAuth Skill or the repository-local human-delegated companion for authorized tasks.">
-	<meta itemprop="wordCount" content="1089">
+	<meta itemprop="wordCount" content="1746">
 	<meta name="twitter:card" content="summary">
-	<meta name="twitter:title" content="Skills">
+	<meta name="twitter:title" content="WalletAuth Skills for AI agents">
 	<meta name="twitter:description" content="Use the released WalletAuth Skill or the repository-local human-delegated companion for authorized tasks.">
 
     <link rel="preload" href="/css/compiled/main.min.3b276d05034aeb15d2c65aab712900688d62088e96788350c2cd46b330b801a5.css" as="style" integrity="sha256-OydtBQNK6xXSxlqrcSkAaI1iCI6WeINQws1GszC4AaU=" />
@@ -80,19 +80,69 @@
 
   <main id="content" class="walletauth-document ">
   <article class="content">
-    <h1>Skills</h1>
+    <h1>WalletAuth Skills for AI agents</h1>
     <div id="walletauth-knowledge">
 
-    <p>Use the released <code>walletauth</code> Skill for a persistent test identity. Use the repository-local <code>walletgate-cli</code> companion when a human wallet owner needs to approve delegated access. Each example is a task for one of these two Skills.</p>
-<p>Use the matching installed WalletAuth CLI in a Linux runtime. The operator enables autonomous management on a freshly initialized development or test WalletAuth deployment.</p>
-<h2 data-hextra-search-id="setup">Set up a Skill<span class="hx:absolute hx:-mt-20" id="setup"></span>
-    <a href="#setup" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="released-skill">Released WalletAuth Skill<span class="hx:absolute hx:-mt-20" id="released-skill"></span>
-    <a href="#released-skill" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Use Linux with Node.js 22.22.0 or later, npm 10 or later for npm installation and util-linux <code>flock</code>. The executable is <code>walletauth</code> and the supported runtimes are Codex, Claude Code and OpenClaw.</p>
+    <p>Ask your agent to sign in, check its permissions or manage an OAuth application. First choose <strong>whose wallet owns the application</strong>. That determines which Skill the agent should use and who must approve the task.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Owner</th>
+					<th>Skill</th>
+					<th>Where it runs</th>
+					<th>How access works</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>The agent’s own Ethereum wallet</td>
+					<td><a href="#released-skill"><code>walletauth</code></a></td>
+					<td>Released Skill for Codex, Claude Code and OpenClaw on Linux</td>
+					<td>A persistent local wallet signs in to an explicitly enabled development or test issuer.</td>
+			</tr>
+			<tr>
+					<td>A human wallet owner</td>
+					<td><a href="#delegated-skill"><code>walletgate-cli</code></a></td>
+					<td>Repository-local companion for Codex in a reviewed WalletAuth checkout</td>
+					<td>The human signs in through a browser and approves selected application permissions or registration.</td>
+			</tr>
+	</tbody>
+</table>
+<p>The examples below are tasks for these two Skills. Install the Skill once and reuse it across tasks. The CLI handles signing, tokens and credential storage. Keep private keys, recovery phrases, signatures, cookies, tokens, secret files and their contents out of prompts.</p>
+<h2 data-hextra-search-id="find-a-task">Find a task<span class="hx:absolute hx:-mt-20" id="find-a-task"></span>
+    <a href="#find-a-task" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><table>
+	<thead>
+			<tr>
+					<th>Capability</th>
+					<th>Examples</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td><a href="#identity">Identity</a></td>
+					<td><a href="#inspect-identity">Inspect</a> · <a href="#initialize-identity">Initialize</a> · <a href="#check-after-restart">Check after restart</a></td>
+			</tr>
+			<tr>
+					<td><a href="#authentication">Authentication</a></td>
+					<td><a href="#sign-in">Sign in</a> · <a href="#sign-out">Sign out</a></td>
+			</tr>
+			<tr>
+					<td><a href="#authorization">Authorization</a></td>
+					<td><a href="#read-authority">Ask for read access</a> · <a href="#delegated-read">Delegate to an agent</a> · <a href="#prepare-registration-authority">Prepare a registration</a></td>
+			</tr>
+			<tr>
+					<td><a href="#application-management">Application Management</a></td>
+					<td><a href="#list-applications">List</a> · <a href="#inspect-application">Inspect Demo</a> · <a href="#register-application">Register</a> · <a href="#resume-registration">Resume</a> · <a href="#register-a-machine">Register a machine</a> · <a href="#update-application">Update</a> · <a href="#delete-application">Delete</a></td>
+			</tr>
+	</tbody>
+</table>
+<h2 data-hextra-search-id="set-up-a-skill">Set up a Skill<span class="hx:absolute hx:-mt-20" id="set-up-a-skill"></span>
+    <a href="#set-up-a-skill" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="released-skill">Install walletauth<span class="hx:absolute hx:-mt-20" id="released-skill"></span>
+    <a href="#released-skill" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Use the <a href="/skills/walletauth/0.1.4/SKILL.md">released Skill</a> with <a href="https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4" target="_blank" rel="noopener">CLI 0.1.4</a> on Linux. You need Node.js 22.22.0 or later, npm 10 or later, util-linux <code>flock</code> and a writable npm prefix on <code>PATH</code>. The operator must explicitly enable autonomous management on a freshly initialized development or test deployment.</p>
 <div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
 
 <div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>npm install --global --ignore-scripts walletauth-cli@0.1.4
-</span></span><span style="display:flex;"><span>walletauth --version
-</span></span><span style="display:flex;"><span>walletauth doctor --skill-version 0.1.4</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+</span></span><span style="display:flex;"><span>walletauth --version</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
   <button
     class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
     title="Copy code"
@@ -104,13 +154,37 @@
   </button>
 </div>
 </div>
-<p>Expect version <code>0.1.4</code> and diagnostic <code>status: success</code>. Compare a downloaded release tarball with SHA-256 <code>82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a</code> before installing the file. Stop on a mismatch and reinstall the matching versions. See the <a href="/skills/walletauth/0.1.4/SKILL.md">versioned Skill artifact</a> and <a href="https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4" target="_blank" rel="noopener">release evidence</a>.</p>
-<p>Run the command for your runtime from the project root after installing the matching CLI. The complete Skill consists of <code>SKILL.md</code>, <code>LICENSE</code> and <code>references/workflow.md</code>.</p>
+<p>Confirm <code>0.1.4</code>, then run the row for your runtime from the project root.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Agent</th>
+					<th>Installation</th>
+					<th>Project directory</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Codex</td>
+					<td><code>walletauth setup skills --agent codex --scope project</code></td>
+					<td><code>.agents/skills/walletauth</code></td>
+			</tr>
+			<tr>
+					<td>Claude Code</td>
+					<td><code>walletauth setup skills --agent claude-code --scope project</code></td>
+					<td><code>.claude/skills/walletauth</code></td>
+			</tr>
+			<tr>
+					<td>OpenClaw</td>
+					<td><code>walletauth setup skills --agent openclaw --scope project</code></td>
+					<td><code>skills/walletauth</code></td>
+			</tr>
+	</tbody>
+</table>
+<p>Use <code>--scope user</code> or <code>--global</code> in place of <code>--scope project</code> for a user installation. Verify that <code>skill_path</code> contains <code>SKILL.md</code>, <code>LICENSE</code> and <code>references/workflow.md</code>. Start a new agent session and confirm the Skill is available.</p>
 <div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
 
-<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth setup skills --agent codex --scope project
-</span></span><span style="display:flex;"><span>walletauth setup skills --agent claude-code --scope project
-</span></span><span style="display:flex;"><span>walletauth setup skills --agent openclaw --scope project</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth doctor --skill-version 0.1.4</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
   <button
     class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
     title="Copy code"
@@ -122,86 +196,159 @@
   </button>
 </div>
 </div>
-<p>Choose one command. Project scope uses <code>.agents/skills/walletauth</code> for Codex, <code>.claude/skills/walletauth</code> for Claude Code, and <code>skills/walletauth</code> for OpenClaw. User scope is available through <code>--global</code> or <code>--scope user</code>. It uses each runtime’s approved user directory. Inspect the <code>skill_path</code> in the setup result and verify that the three files are present. Reopen the agent session in the selected project and check that it can locate <code>walletauth</code>. Setup copies the complete Skill and reports the installed path without initializing a wallet or signing in.</p>
-<p>In a new agent session, invoke <code>walletauth</code> and state the authorized task, issuer and limits. Keep private keys, signatures, tokens and client secrets out of prompts.</p>
-<h3 data-hextra-search-id="delegated-skill">Repository-local delegated companion<span class="hx:absolute hx:-mt-20" id="delegated-skill"></span>
-    <a href="#delegated-skill" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Use a reviewed WalletAuth checkout on Linux with Node.js 22.22.0 or later. Install locked dependencies with <code>npm ci</code>. Open Codex in the checkout and confirm it finds <code>.agents/skills/walletgate-cli/SKILL.md</code>. Invoke <code>walletgate-cli</code> there and run commands from that checkout with the <code>npm run cli --</code> prefix. The standalone release ships the <code>walletauth</code> Skill.</p>
-<p>The human confirms the trusted service, signs in with their wallet and selects permissions per application or separate registration authority. The agent passes the generated approval URL to the human and waits. Device login provides a <code>/device</code> URL and code for a separate browser. For SSH-forwarded login, use the exact local forwarding command printed by the CLI. Rejection or expiry ends the task until the owner explicitly retries.</p>
-<p><strong>On this page</strong></p>
-<ul>
-<li>Identity and access · <a href="#inspect-identity">Inspect</a> · <a href="#initialize-identity">Initialize</a> · <a href="#sign-in">Sign in</a> · <a href="#sign-out">Sign out</a> · <a href="#read-authority">Request read authority</a></li>
-<li>Applications · <a href="#list-applications">List and inspect</a> · <a href="#register-application">Register</a> · <a href="#resume-registration">Resume</a> · <a href="#update-application">Update</a> · <a href="#delete-application">Delete</a> · <a href="#delegated-read">Wait for delegated approval</a></li>
-</ul>
+<p>Expect <code>status</code> of <code>success</code> and version <code>0.1.4</code>. If installing from an archive, compare its SHA-256 with <code>82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a</code> before installation. Stop on a mismatch.</p>
+<p>Before wallet work, set <code>TRUSTED_ORIGIN</code> to the operator-confirmed HTTPS origin without a path or trailing slash. HTTP is permitted only on a development loopback address. Check the issuer anonymously.</p>
+<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth doctor --skill-version 0.1.4 --origin <span style="color:#e6db74">&#34;</span>$TRUSTED_ORIGIN<span style="color:#e6db74">&#34;</span></span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+  <button
+    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+    title="Copy code"
+    aria-label="Copy code"
+    data-copied-label="Copied!"
+  >
+    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
+<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
+  </button>
+</div>
+</div>
+<p>If the deployment check fails, keep the existing wallet and report the failure. Never substitute a different origin. Unless a prompt explicitly names the delegated companion, use the released <code>walletauth</code> Skill below.</p>
+<h3 data-hextra-search-id="delegated-skill">Prepare walletgate-cli<span class="hx:absolute hx:-mt-20" id="delegated-skill"></span>
+    <a href="#delegated-skill" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Use the <a href="https://github.com/WalletAuthDev/walletauth/blob/main/.agents/skills/walletgate-cli/SKILL.md" target="_blank" rel="noopener">repository-local Skill</a> for a human-owned application. Open a reviewed <a href="https://github.com/WalletAuthDev/walletauth" target="_blank" rel="noopener">WalletAuth checkout</a> in Codex on Linux with Node.js 22.22.0 or later and npm. With approval to install the checkout’s locked dependencies, run from its root.</p>
+<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>npm ci
+</span></span><span style="display:flex;"><span>npm run cli -- help</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+  <button
+    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+    title="Copy code"
+    aria-label="Copy code"
+    data-copied-label="Copied!"
+  >
+    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
+<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
+  </button>
+</div>
+</div>
+<p>Confirm Codex sees <code>.agents/skills/walletgate-cli/SKILL.md</code>. Invoke <code>walletgate-cli</code> by name, give it the owner-confirmed origin and describe the exact target and allowed operations. Use the repository command prefix <code>npm run cli --</code>. The public installer distributes <code>walletauth</code> separately.</p>
 <h2 data-hextra-search-id="identity">Identity<span class="hx:absolute hx:-mt-20" id="identity"></span>
-    <a href="#identity" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="inspect-identity">Inspect an existing identity<span class="hx:absolute hx:-mt-20" id="inspect-identity"></span>
+    <a href="#identity" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="inspect-identity">Inspect a wallet<span class="hx:absolute hx:-mt-20" id="inspect-identity"></span>
     <a href="#inspect-identity" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
-  <p>Show my current WalletAuth identity on the configured test issuer. If none exists, stop.</p>
+  <p>Use WalletAuth to show my existing test identity and issuer. If this runtime has no identity, stop without creating one.</p>
 
 </blockquote>
-<p>Use <code>walletauth identity</code> and return the public <code>agent_id</code> and <code>issuer</code>. Missing or mismatched state calls for confirmation from the operator. This task does not create a wallet.</p>
-<h3 data-hextra-search-id="initialize-identity">Initialize a requested new identity<span class="hx:absolute hx:-mt-20" id="initialize-identity"></span>
+<p>The Skill runs <code>walletauth identity</code> locally. Expect public <code>agent_id</code>, wallet <code>address</code>, <code>chain_id</code> and <code>issuer</code>. If the state is missing, unreadable or unexpected, ask the operator to confirm the runtime. A public address alone cannot authorize a task.</p>
+<h3 data-hextra-search-id="initialize-identity">Initialize a wallet<span class="hx:absolute hx:-mt-20" id="initialize-identity"></span>
     <a href="#initialize-identity" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
-  <p>Create a new identity for my explicitly enabled test issuer. Stop if an identity is already bound to a different issuer.</p>
+  <p>I authorize a new WalletAuth identity in this unused test runtime at the origin I confirmed. Check the deployment first. If an identity already exists, preserve it and stop.</p>
 
 </blockquote>
-<p>Confirm the requested initialization and <code>TRUSTED_ORIGIN</code>. Use <code>walletauth init --origin &quot;$TRUSTED_ORIGIN&quot;</code>. Expect public identity metadata. Preserve the existing profile on discovery failure or conflict.</p>
+<p>After the operator confirms a new identity is appropriate, the Skill runs <code>walletauth init --origin &quot;$TRUSTED_ORIGIN&quot;</code>. It reports public identity fields and stores the signing key locally. The OIDC user subject is the verified lowercase address. The <code>agent_id</code> combines that address with the issuer host. Discovery failures require investigation before continuing.</p>
+<h3 data-hextra-search-id="check-after-restart">Check after restart<span class="hx:absolute hx:-mt-20" id="check-after-restart"></span>
+    <a href="#check-after-restart" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
+  <p>Compare the current WalletAuth address and issuer with the public values from our previous session. Do not sign in or change state.</p>
+
+</blockquote>
+<p>Use <code>walletauth identity</code> again with the original protected storage. Report a match or explain which public field differs. A mismatch ends the task, even if another profile works.</p>
 <h2 data-hextra-search-id="authentication">Authentication<span class="hx:absolute hx:-mt-20" id="authentication"></span>
     <a href="#authentication" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="sign-in">Sign in<span class="hx:absolute hx:-mt-20" id="sign-in"></span>
     <a href="#sign-in" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
-  <p>Sign in with my existing test identity and confirm the issuer.</p>
+  <p>Use my existing WalletAuth test identity to sign in to its configured issuer. Confirm the issuer and session expiry without showing credentials.</p>
 
 </blockquote>
-<p>Use <code>walletauth login</code> with the initialized owner on the eligible test issuer. Report the public identity and outcome. If the issuer is unavailable or rejects the proof, stop and report the issue.</p>
+<p>The CLI runs <code>walletauth login</code>. It handles the Sign-In with Ethereum (SIWE) message and signature. A successful session proves wallet control. If discovery, the challenge or verification fails, report the stage and stop. A login alone grants no permission to edit applications.</p>
 <h3 data-hextra-search-id="sign-out">Sign out<span class="hx:absolute hx:-mt-20" id="sign-out"></span>
     <a href="#sign-out" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
-  <p>End my current WalletAuth session for the configured test issuer.</p>
+  <p>End this agent’s WalletAuth session. Keep its identity available for my next task.</p>
 
 </blockquote>
-<p>Use <code>walletauth logout</code> for the current identity. Report successful completion only when verified. Preserve recovery state on failure. The next login can reuse the same identity.</p>
+<p>The Skill runs <code>walletauth logout</code>. Report the confirmed outcome. If the service cannot confirm logout, preserve the recovery state and report the uncertainty. A later login can reuse the same wallet.</p>
 <h2 data-hextra-search-id="authorization">Authorization<span class="hx:absolute hx:-mt-20" id="authorization"></span>
-    <a href="#authorization" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="read-authority">Request only read authority<span class="hx:absolute hx:-mt-20" id="read-authority"></span>
+    <a href="#authorization" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="read-authority">Request read access<span class="hx:absolute hx:-mt-20" id="read-authority"></span>
     <a href="#read-authority" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
-  <p>Check whether I can list applications on my configured issuer. Request <code>clients:read</code> only.</p>
+  <p>Check whether my agent can obtain application read access. Request only <code>clients:read</code>. Do not retrieve the applications yet.</p>
 
 </blockquote>
-<p>Use <code>walletauth token --scope clients:read</code> for the eligible owner. Expect scope and expiry metadata. Keep the token in protected storage. If the scope is missing, report the denial and wait for authorization.</p>
+<p>The CLI runs <code>walletauth token --scope clients:read</code>. Report only the scope and expiry. A denial ends the task. A request for read access does not authorize a switch to another wallet or a broader scope.</p>
+<h3 data-hextra-search-id="delegated-read">Wait for human approval<span class="hx:absolute hx:-mt-20" id="delegated-read"></span>
+    <a href="#delegated-read" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
+  <p>Use walletgate-cli to request read access to my Demo application. Give me the approval link, wait for my decision, then list only what I approved.</p>
+
+</blockquote>
+<p>The companion initiates a delegated login for the human’s confirmed service.</p>
+<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>npm run cli -- login --origin <span style="color:#e6db74">&#34;</span>$TRUSTED_ORIGIN<span style="color:#e6db74">&#34;</span> --label <span style="color:#e6db74">&#34;Read Demo&#34;</span> --no-open --profile demo</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+  <button
+    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+    title="Copy code"
+    aria-label="Copy code"
+    data-copied-label="Copied!"
+  >
+    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
+<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
+  </button>
+</div>
+</div>
+<p>Give the human the generated link. The owner signs in and selects read permission for Demo. <strong>Wait for a successful callback</strong> before running <code>npm run cli -- list --profile demo</code>. Denial or expiry ends the attempt. Use <code>npm run cli -- logout --profile demo</code> when the owner wants to revoke the grant.</p>
+<p>On a remote host with no browser, choose one of these alternatives before login.</p>
+<ul>
+<li><strong>Device approval.</strong> Run <code>npm run cli -- login --device --origin &quot;$TRUSTED_ORIGIN&quot; --profile demo</code>. Share the verification URL and public code. The owner compares the code, signs in, reviews the selection and approves continued access. Keep the confidential device code with the CLI.</li>
+<li><strong>SSH forwarding.</strong> Run <code>npm run cli -- login --origin &quot;$TRUSTED_ORIGIN&quot; --no-open --ssh-host &quot;$SSH_HOST&quot; --profile demo</code>. The owner establishes the printed SSH forward on the browser machine before opening the URL.</li>
+</ul>
+<h3 data-hextra-search-id="prepare-registration-authority">Prepare registration authority<span class="hx:absolute hx:-mt-20" id="prepare-registration-authority"></span>
+    <a href="#prepare-registration-authority" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
+  <p>For the approved Demo registration and its existing request ID, prepare a single-use initial access token for the callback <code>https://example.test/callback</code>. Do not create the application yet.</p>
+
+</blockquote>
+<p>The agent needs <code>clients:register</code> for the exact metadata. It runs <code>walletauth iat --request-id &quot;$REQUEST_ID&quot; --name Demo --redirect https://example.test/callback</code> and reports the expiry. Send a protected file path only to the authorized process. The token lasts at most five minutes and expires sooner if the grant ends. A denial requires separate registration permission. Ordinary <code>create</code> tasks handle this step internally.</p>
 <h2 data-hextra-search-id="application-management">Application Management<span class="hx:absolute hx:-mt-20" id="application-management"></span>
-    <a href="#application-management" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="list-applications">List applications and inspect one<span class="hx:absolute hx:-mt-20" id="list-applications"></span>
+    <a href="#application-management" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>Examples use the fictional client ID <code>example-client-id</code>. Replace it with the exact ID returned by an authorized read. A name can identify several registrations.</p>
+<h3 data-hextra-search-id="list-applications">List applications<span class="hx:absolute hx:-mt-20" id="list-applications"></span>
     <a href="#list-applications" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
-  <p>List my authorized applications and show the redirect URIs for the one named Demo.</p>
+  <p>Use the WalletAuth Skill with my existing test identity. Sign in if needed, list the applications I can read and return only their names and client IDs. Make no changes.</p>
 
 </blockquote>
-<p>The target is the configured owner&rsquo;s application collection and the authority is <code>clients:read</code>. Use <code>walletauth list</code> then <code>walletauth get CLIENT_ID</code>. Return only permitted metadata. Ask for the exact ID if names are ambiguous. Report a successful empty result explicitly. On denied access, stop before attempting any change.</p>
+<p>With <code>clients:read</code>, the Skill uses <code>walletauth list</code>. Example output is <strong>Demo</strong> · <code>example-client-id</code>. An empty successful list means there are no readable results. A denial means the list was unavailable.</p>
+<h3 data-hextra-search-id="inspect-application">Inspect Demo<span class="hx:absolute hx:-mt-20" id="inspect-application"></span>
+    <a href="#inspect-application" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
+  <p>Show the redirect URIs for Demo. If several applications have that name, ask me to choose the client ID.</p>
+
+</blockquote>
+<p>After an authorized list, use <code>walletauth get example-client-id</code> with read permission. Return the permitted redirect set. If the target is missing or inaccessible, report that result without creating a replacement.</p>
 <h3 data-hextra-search-id="register-application">Register an application<span class="hx:absolute hx:-mt-20" id="register-application"></span>
     <a href="#register-application" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
-  <p>Register Demo for <code>https://example.test/callback</code> on my configured issuer. Retain the request ID and provide the credential path to the authorized process only.</p>
+  <p>Register Demo with the single redirect URI <code>https://example.test/callback</code> under my test wallet. Save the request ID for recovery. Return the new client ID and keep credentials out of chat.</p>
 
 </blockquote>
-<p>The task must authorize the exact registration. Use <code>walletauth request-id</code>, then <code>walletauth create --request-id &quot;$REQUEST_ID&quot; --name Demo --redirect https://example.test/callback</code>. Creation obtains an authorized initial access token for the same metadata. Expect a client ID and a protected one-time secret path. On denial, report the reason and preserve the request ID.</p>
-<h3 data-hextra-search-id="resume-registration">Resume an interrupted registration<span class="hx:absolute hx:-mt-20" id="resume-registration"></span>
+<p>With explicit registration authority, allocate a UUID using <code>walletauth request-id</code>. Retain the returned <code>request_id</code> as <code>REQUEST_ID</code> together with the issuer, owner and complete metadata. Run <code>walletauth create --request-id &quot;$REQUEST_ID&quot; --name Demo --redirect https://example.test/callback</code>. Report the client ID. The CLI stores any one-time secret in a protected file. On denial or an uncertain result, keep the original ID.</p>
+<h3 data-hextra-search-id="resume-registration">Resume a registration<span class="hx:absolute hx:-mt-20" id="resume-registration"></span>
     <a href="#resume-registration" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
-  <p>Reconcile my interrupted Demo registration using the original request ID and metadata. Stop if either is missing.</p>
+  <p>Check whether the interrupted Demo registration completed. Reuse its original request ID, owner, name and callback. Stop if any value is missing.</p>
 
 </blockquote>
-<p>Use the same owner, request ID, name and redirect set with the same <code>create</code> command. A reconciled result returns public status and cannot recover its one-time secret. On an indeterminate outcome, retain the request ID and stop. A lost secret requires separately authorized recovery.</p>
+<p>Repeat the original authorized <code>create</code> with identical inputs. A replay can recover public metadata without returning the secret again. If the outcome remains uncertain, preserve the ID and stop. Lost secrets require separately authorized recovery.</p>
+<h3 data-hextra-search-id="register-a-machine">Register a machine<span class="hx:absolute hx:-mt-20" id="register-a-machine"></span>
+    <a href="#register-a-machine" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
+  <p>Register Demo Worker as a machine-only client using <code>client_secret_basic</code>. Allow it to read only its own registration. Do not enable sign-in, update or deletion.</p>
+
+</blockquote>
+<p>The agent needs registration and the applicable read authority. Use a fresh registration UUID and <code>walletauth create --request-id &quot;$REQUEST_ID&quot; --name &quot;Demo Worker&quot; --machine --auth-method client_secret_basic --self-operation read</code>. Expect a client ID and protected secret handoff. A delegated machine request also requires the human’s approval of the specific machine and operations. If denied, stop. The machine cannot list sibling applications.</p>
 <h3 data-hextra-search-id="update-application">Update an application<span class="hx:absolute hx:-mt-20" id="update-application"></span>
     <a href="#update-application" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
-  <p>Rename application <code>example-client-id</code> to Demo on my configured test issuer and keep its confirmed redirect set.</p>
+  <p>Rename <code>example-client-id</code> to Demo Reports. Keep its complete redirect set. I authorize reading the current configuration and verifying this change. Stop if the original redirects cannot be confirmed.</p>
 
 </blockquote>
-<p>Verify the owned ID and <code>clients:update</code> permission. Use <code>walletauth update</code> with the full desired name and redirect set. Request <code>clients:read</code> for verification only if authorized. On denial or uncertainty, report the target and verify the outcome before retrying.</p>
+<p>Use <code>clients:read</code> to inspect the exact owned client, then <code>clients:update</code> to submit the full replacement name and every confirmed redirect URI. If its only callback is <code>https://example.test/callback</code>, use <code>walletauth update example-client-id --name &quot;Demo Reports&quot; --redirect https://example.test/callback --scope clients:read</code>. Verify the outcome. Never guess missing redirect values.</p>
 <h3 data-hextra-search-id="delete-application">Delete an application<span class="hx:absolute hx:-mt-20" id="delete-application"></span>
     <a href="#delete-application" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
-  <p>Permanently delete my application <code>example-client-id</code>. I confirm that exact target and the permanent deletion.</p>
+  <p>I confirm permanent deletion of <code>example-client-id</code> on the verified test issuer. Delete that registration only. Stop if the owner or target differs.</p>
 
 </blockquote>
-<p>Verify the issuer, ownership, delete policy and <code>clients:delete</code>. Run <code>walletauth delete example-client-id --yes</code> after explicit authorization and target confirmation. Expect a structured deletion outcome. On denial or an indeterminate result, report it. An authorized read can verify the application is absent.</p>
-<h3 data-hextra-search-id="delegated-read">Wait for delegated approval<span class="hx:absolute hx:-mt-20" id="delegated-read"></span>
-    <a href="#delegated-read" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
-  <p>Ask me to approve read access to my Demo application, then list the applications I authorized.</p>
-
-</blockquote>
-<p>With the repository-local companion, run <code>npm run cli -- login --origin &quot;$TRUSTED_ORIGIN&quot; --label &quot;Read Demo&quot; --no-open</code>. Pass the generated URL to the human. Wait for login after the owner approves read access on the exact application. Then run <code>npm run cli -- list</code> and report only approved applications. On denial or expiry, stop. Different access requires a new human grant.</p>
+<p>The Skill checks the task, exact target, enabled deletion policy and <code>clients:delete</code>. Only then may it run <code>walletauth delete example-client-id --yes</code>. Report a confirmed deletion or the specific uncertainty. Verify an uncertain result by reading only when separately authorized. Never repeat a destructive action on assumption.</p>
+<h2 data-hextra-search-id="working-on-a-human-owned-application">Working on a human-owned application<span class="hx:absolute hx:-mt-20" id="working-on-a-human-owned-application"></span>
+    <a href="#working-on-a-human-owned-application" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><p>Use the same target and task boundaries after <a href="#delegated-read">human approval</a>. The companion can run <code>npm run cli -- get example-client-id --profile demo</code> after a read grant. For a new registration, request registration consent separately. Managing a newly registered client requires another owner grant for that client. Never treat a successful read as approval for an update or deletion.</p>
+<p><a href="/">Home</a> · <a href="/get-started/">Get Started</a> · <a href="/cli/">CLI</a> · <a href="/api/">API</a> · <a href="https://walletauth.dev/skills/" target="_blank" rel="noopener">Published Skills reference</a></p>
 
     </div>
 <p class="walletauth-formats"><a href="/skills/index.md">View Markdown</a> · <a href="/llms.txt">Agent index</a></p>
@@ -252,7 +399,7 @@
     </div>
   </dialog>
     <script defer src="/js/main.min.5c357b01a945303dbe708ab57bbba3bc1fe1e0767227bad15b30200bff620b63.js" integrity="sha256-XDV7AalFMD2&#43;cIq1e7ujvB/h4HZyJ7rRWzAgC/9iC2M="></script>
-<script defer src="/js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js" integrity="sha256-Qz6UGopXPruZMfwW/HUmara5P1aawvtPPcZoguBBb0w=" crossorigin="anonymous"></script><script defer src="/en.search.min.4c9b2fc75692ba2d0cec141840fba7a5ec3ae27655fd40e960542eba9f83f5b3.js" integrity="sha256-TJsvx1aSui0M7BQYQPunpew64nZV/UDpYFQuup&#43;D9bM="></script>
+<script defer src="/js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js" integrity="sha256-Qz6UGopXPruZMfwW/HUmara5P1aawvtPPcZoguBBb0w=" crossorigin="anonymous"></script><script defer src="/en.search.min.66966dfb0fae9f6c2400000cd6f60a0708d18e068e3a21a3020098f55a67cd4f.js" integrity="sha256-ZpZt&#43;w&#43;un2wkAAAM1vYKBwjRjgaOOiGjAgCY9VpnzU8="></script>
     <script defer src="/en.search-dialog.min.fda123910557b5b3a328696105af51f85abc3cfc6784387c49b11b5b857b256f.js" integrity="sha256-/aEjkQVXtbOjKGlhBa9R&#43;Fq8PPxnhDh8SbEbW4V7JW8="></script>
   </body>
 </html>
