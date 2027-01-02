@@ -1,32 +1,32 @@
 {
-  "contentSha256": "d866898df0181d71cb1ef7107f175e923a1b6c788c5d9d09a7955cd17a2036df",
+  "contentSha256": "9b442ef81d0a4170ec5fd64e07ff456fce4f3a1dcb3b2985969219646f839384",
   "destination": "WalletAuthDev/walletauthdev.github.io",
   "files": {
-    "api/index.html": "7cd266a2e95f9316323940b9a802ae7fa9270a573b5057b35a648c7630e8b8bb",
-    "api/index.md": "d97f7e9c62b6472c2f7cfb8fd0743fb08b2235cbba833ab4726ea0509bf906b5",
-    "cli/index.html": "ffd6a8081c7161dd2eb029b5795cb3e9f0237388e66e9a40a3b89c6b4c19f7b3",
-    "cli/index.md": "899643d1b156fe3c06f903729fc852fb234838b2634cbb6a55a5b108b5be09b3",
+    "api/index.html": "dd01639fd96ee058f8f3072997f310443f7c56d6fd4c89a76daef6561c8dbd37",
+    "api/index.md": "3621caf9f44c36dfe5c47a4a93e06cc2ebf6fb8ed8f184283daff3263b43f2a2",
+    "cli/index.html": "368c029b936baa58c1d94eaf25da90e2215f2f8919eee4d306be3f4130aefda7",
+    "cli/index.md": "1b927b4326fba0f927af0859aa5ea90b6e9d6105642cb1c6d377061afc3d2f85",
     "css/compiled/main.min.3b276d05034aeb15d2c65aab712900688d62088e96788350c2cd46b330b801a5.css": "3b276d05034aeb15d2c65aab712900688d62088e96788350c2cd46b330b801a5",
-    "en.search-data.min.71a8f231355ac43ace34af8d803d34639577cbd9981b0a266fdec9c4669d179a.json": "71a8f231355ac43ace34af8d803d34639577cbd9981b0a266fdec9c4669d179a",
+    "en.search-data.min.6964273bf8785d80a1a06d0dcbf85fc8640c08317c5b69b9723bae159a721187.json": "6964273bf8785d80a1a06d0dcbf85fc8640c08317c5b69b9723bae159a721187",
     "en.search-dialog.min.fda123910557b5b3a328696105af51f85abc3cfc6784387c49b11b5b857b256f.js": "fda123910557b5b3a328696105af51f85abc3cfc6784387c49b11b5b857b256f",
-    "en.search.min.66966dfb0fae9f6c2400000cd6f60a0708d18e068e3a21a3020098f55a67cd4f.js": "66966dfb0fae9f6c2400000cd6f60a0708d18e068e3a21a3020098f55a67cd4f",
-    "get-started/index.html": "db8bb901ef18fe67800fdde526a48191b0465576a7e35d8cef45d57f456154c7",
-    "get-started/index.md": "bb215bce54690c205d919112f8ffe83edd488b9bab2216e683b36c08e9331793",
-    "index.html": "8c653a14c2e87a1dc8bb54b50fd2c36902b3f4cff40a74eebb4327e4d36dbd9b",
-    "index.md": "08b3e9d27f733057f537761b23cdaa7c1ab4dbef578828f7ac08e46f923546d4",
+    "en.search.min.8feb6b97532735140679d6609234067c16bf88ee4ec458e8f29854eae1687779.js": "8feb6b97532735140679d6609234067c16bf88ee4ec458e8f29854eae1687779",
+    "get-started/index.html": "fc16ca52d2e4ed5fee3937f750127436e00cedaeb3176430252348eedc324466",
+    "get-started/index.md": "93e6568c0cef55dc9790a50cf02809abd47ff5c49995164dee64b3387988d667",
+    "index.html": "ca3e200e029a339480d35bb62a369acc2598ab43f47ad536f070037267a6377c",
+    "index.md": "2111973f2398bd4f0b36306292e2aff5b7672a091a5ee8894d07f85b1554fdb4",
     "js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js": "433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c",
     "js/main-head.min.bbb353731723c08eaf67b231610392e3665384806ddb6bee51d4a965494c762e.js": "bbb353731723c08eaf67b231610392e3665384806ddb6bee51d4a965494c762e",
     "js/main.min.5c357b01a945303dbe708ab57bbba3bc1fe1e0767227bad15b30200bff620b63.js": "5c357b01a945303dbe708ab57bbba3bc1fe1e0767227bad15b30200bff620b63",
     "licenses/flexsearch.txt": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
     "licenses/hextra.txt": "749fbcaf565aeec8feab572b554ad7f4798397521b737a35ee1dbdbfe6b9c1db",
-    "llms-full.txt": "7bc5a6813fee75d43652add611cd46c26d8fb1b08cffc7876ebbaeded59ee8fd",
-    "llms.txt": "ab79e097d16524d449a8f29bae9c4045b08c0b29ff08f61f83d26f8940f84c21",
+    "llms-full.txt": "944a4c2e12dab2c3299d50ecf545e6a972afbc6207ab590b42ef3c062eb46acd",
+    "llms.txt": "5149723df9347739d343254b00412d8c353371ce3bd34ab2dd744aacb61bbad8",
     "robots.txt": "a615eec22af2b945640c5bd07e51c089e22540e20fbcc957a9ece0dd2c2c752f",
     "site.css": "c7ae2a2316de43231eadc116508724a73457553ad8133fae576afbac23793e86",
     "sitemap.xml": "61ce0f314fc41c26b39b45035e3214f64399c56ea4fc48a7c2c4ad9ff27ef8d6",
     "skill-history.json": "0b49386e8863fb1784c92c3fd821fd16a6260ec43d6106d0542eb591ed8b182e",
-    "skills/index.html": "790740b501a1820b247ce7425938ff6bf84c472af43211b3bcffd881436577c4",
-    "skills/index.md": "cba9c0a8d4a4269cf845c8815bc45a3316c2c8d8233cfe9035472820f31965e7",
+    "skills/index.html": "4eb1f2bb36b6b4d6dee9f8ef6503000ba7f1bc1285006840598e67d0e2f8012b",
+    "skills/index.md": "86e509bb4bed85cfb8f6ed444f591538eb8f7d59706a0370ee9bc248d8e02a4d",
     "skills/walletauth/0.1.4/LICENSE": "fdff9a27cc840d7e9f896cddc3a93d6c1d7a9f231ce8205ff9eb80b7b8a26e59",
     "skills/walletauth/0.1.4/SKILL.md": "3ad5c32df438409b1b5d34c97164fc1d683983726c4477aaf679972692cf8385",
     "skills/walletauth/0.1.4/references/workflow.md": "796dd5c2f1a3afab1b9ce1d825ea04409120cac356092acec9569472dfd6d9ef",
@@ -37,7 +37,7 @@
   "generator": "Hugo 0.172.3",
   "inputs": {
     "publicationPolicy": "021204d60b9629b91f393ac70f2a3f689288bf0f7875127835ec00ca3007737e",
-    "website": "75bf723f757c46a019c9353c86b78132b8df94187758ed5bf49bef532c1e6c03"
+    "website": "50e20208020315ec9adf2c4dd24232cb7c22dcc08cb2b53da922c0aa32f5d0fe"
   },
   "origin": "https://walletauth.dev",
   "policy": "P2-v1",
@@ -61,6 +61,6 @@
   "schema": 2,
   "source": {
     "repository": "WalletAuthDev/walletauth",
-    "revision": "ce40d7ce1c316bfe1f94687edbcc53e028fd38d6"
+    "revision": "fae9d7d2183a9e11536410f54d43fa75b2deda8c"
   }
 }

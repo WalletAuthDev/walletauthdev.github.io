@@ -24,7 +24,7 @@
 
 	<meta itemprop="name" content="WalletAuth Skills for AI agents">
 	<meta itemprop="description" content="Use the released WalletAuth Skill or the repository-local human-delegated companion for authorized tasks.">
-	<meta itemprop="wordCount" content="1746">
+	<meta itemprop="wordCount" content="2725">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="WalletAuth Skills for AI agents">
 	<meta name="twitter:description" content="Use the released WalletAuth Skill or the repository-local human-delegated companion for authorized tasks.">
@@ -83,7 +83,7 @@
     <h1>WalletAuth Skills for AI agents</h1>
     <div id="walletauth-knowledge">
 
-    <p>Ask your agent to sign in, check its permissions or manage an OAuth application. First choose <strong>whose wallet owns the application</strong>. That determines which Skill the agent should use and who must approve the task.</p>
+    <p>To verify the tools first, <a href="#released-skill">set up the Skill</a>. For a separate wallet task, ask your agent to sign in, check its permissions or manage an OAuth application. First choose <strong>whose wallet owns the application</strong>. That determines which Skill the agent should use and who must approve the task.</p>
 <table>
 	<thead>
 			<tr>
@@ -138,66 +138,134 @@
 </table>
 <h2 data-hextra-search-id="set-up-a-skill">Set up a Skill<span class="hx:absolute hx:-mt-20" id="set-up-a-skill"></span>
     <a href="#set-up-a-skill" class="subheading-anchor" aria-label="Permalink for this section"></a></h2><h3 data-hextra-search-id="released-skill">Install walletauth<span class="hx:absolute hx:-mt-20" id="released-skill"></span>
-    <a href="#released-skill" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Use the <a href="/skills/walletauth/0.1.4/SKILL.md">released Skill</a> with <a href="https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4" target="_blank" rel="noopener">CLI 0.1.4</a> on Linux. You need Node.js 22.22.0 or later, npm 10 or later, util-linux <code>flock</code> and a writable npm prefix on <code>PATH</code>. The operator must explicitly enable autonomous management on a freshly initialized development or test deployment.</p>
-<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+    <a href="#released-skill" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><blockquote>
+  <p>Install the WalletAuth Skill for this project using the verified release at <a href="https://walletauth.dev/get-started/" target="_blank" rel="noopener">https://walletauth.dev/get-started/</a>. If the matching CLI is missing, install it for my user account. Preserve local changes. Verify that this agent can find the Skill and run the matching CLI. Tell me what changed, then stop before contacting an issuer, creating a wallet or signing in.</p>
 
-<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>npm install --global --ignore-scripts walletauth-cli@0.1.4
-</span></span><span style="display:flex;"><span>walletauth --version</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
-  <button
-    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
-    title="Copy code"
-    aria-label="Copy code"
-    data-copied-label="Copied!"
-  >
-    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
-<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
-  </button>
-</div>
-</div>
-<p>Confirm <code>0.1.4</code>, then run the row for your runtime from the project root.</p>
+</blockquote>
+<p>Use <a href="https://www.npmjs.com/package/walletauth-cli/v/0.1.4" target="_blank" rel="noopener">walletauth-cli@0.1.4</a> with <a href="/skills/walletauth/0.1.4/SKILL.md">Skill 0.1.4</a>. Check the <a href="https://github.com/WalletAuthDev/cli/releases/tag/v0.1.4" target="_blank" rel="noopener">release provenance</a> and <a href="https://github.com/WalletAuthDev/cli/releases/download/v0.1.4/walletauth-cli-0.1.4.tgz" target="_blank" rel="noopener">archive</a> against the independently reviewed SHA-256 <code>82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a</code>. Stop on any discrepancy.</p>
+<p><strong>What will change?</strong> The host installs one Skill and reuses a matching trusted CLI. This prompt authorizes a missing CLI for your Linux account. Other projects may use that executable. The local diagnostic can create private runtime directories and a lock. Setup ends before issuer discovery, wallet access or sign-in.</p>
+<p>If the release is unavailable or withdrawn, stop installation and wait for a verified recommendation.</p>
+<p><strong>Check only</strong></p>
+<blockquote>
+  <p>Check whether WalletAuth is installed here. Do not change anything. Report the selected Skill path, both versions and any checks you could not perform.</p>
+
+</blockquote>
+<p>For a check or a recheck after refresh, inspect host selection, provenance and files. Run only the trusted <code>walletauth --version</code> in the target runtime. Skip npm, setup, repair and doctor. Report the skipped diagnostic. Never request an issuer, wallet or credentials for setup.</p>
+<p><strong>Before writing</strong></p>
+<ol>
+<li>Use trusted host context to select one agent and its active project or workspace. “Here” means project scope. For all projects, choose user scope for the requested host only. With a clear target and permission, proceed without further questions. Confirm ambiguous choices using the <a href="/skills/#installation-questions">installation questions</a>. Preserve mandatory approval dialogs separately. Stop on cancellation or an unsupported runtime.</li>
+<li>Check Linux, Node.js ≥22.22.0 and util-linux <code>flock</code> with <code>-w</code> and <code>-E</code>. For npm installation also check npm ≥10 and a writable user prefix with its bin on the runtime PATH. Report the failed requirement and have the operator correct it. Never use sudo, edit profiles or upgrade unrelated tools.</li>
+<li>Inspect the exact destination and competing copies before installing anything. Check writable parents and preserve symlinks, custom files, unknown entries, <code>.walletauth-installing</code> and <code>.walletauth-previous</code>. Stop on conflicts. For different trusted versions, show both versions and paths and request update permission before any change. Only replace a verified managed copy within that approval. Never silently downgrade.</li>
+<li>Resolve <code>command -v walletauth</code> inside the agent. Before executing, compare its real path, package name, version and package bytes with the reviewed release. Reject untrusted paths or mismatched bytes. Reuse a match. For an authorized missing CLI only, use the <a href="/get-started/#install-from-npm">pinned install</a> from trusted npm or the verified local archive. Resolve and verify again before running <code>walletauth --version</code>. Require exactly <code>0.1.4</code>. Never substitute another package or use latest.</li>
+</ol>
+<p><strong>Choose one target</strong></p>
 <table>
 	<thead>
 			<tr>
-					<th>Agent</th>
-					<th>Installation</th>
-					<th>Project directory</th>
+					<th>Host</th>
+					<th>Project or workspace</th>
+					<th>User</th>
+					<th>Confirm selection in the active session</th>
 			</tr>
 	</thead>
 	<tbody>
 			<tr>
 					<td>Codex</td>
-					<td><code>walletauth setup skills --agent codex --scope project</code></td>
 					<td><code>.agents/skills/walletauth</code></td>
+					<td><code>~/.agents/skills/walletauth</code></td>
+					<td>Check the path in <code>/skills</code> or the host list and select <code>$walletauth</code>.</td>
 			</tr>
 			<tr>
 					<td>Claude Code</td>
-					<td><code>walletauth setup skills --agent claude-code --scope project</code></td>
 					<td><code>.claude/skills/walletauth</code></td>
+					<td><code>~/.claude/skills/walletauth</code></td>
+					<td>Verify the project can select <code>/walletauth</code> from this path.</td>
 			</tr>
 			<tr>
 					<td>OpenClaw</td>
-					<td><code>walletauth setup skills --agent openclaw --scope project</code></td>
 					<td><code>skills/walletauth</code></td>
+					<td><code>~/.openclaw/skills/walletauth</code></td>
+					<td>In the correct profile inspect <code>openclaw skills info walletauth</code> and run <code>openclaw skills check --agent ID</code> for the selected agent. Check the CLI inside its sandbox.</td>
 			</tr>
 	</tbody>
 </table>
-<p>Use <code>--scope user</code> or <code>--global</code> in place of <code>--scope project</code> for a user installation. Verify that <code>skill_path</code> contains <code>SKILL.md</code>, <code>LICENSE</code> and <code>references/workflow.md</code>. Start a new agent session and confirm the Skill is available.</p>
-<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
-
-<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth doctor --skill-version 0.1.4</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
-  <button
-    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
-    title="Copy code"
-    aria-label="Copy code"
-    data-copied-label="Copied!"
-  >
-    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
-<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
-  </button>
-</div>
-</div>
-<p>Expect <code>status</code> of <code>success</code> and version <code>0.1.4</code>. If installing from an archive, compare its SHA-256 with <code>82e12b362bf7b806693e07fd54f7f14796574f45c3fba369539ac635469e5a1a</code> before installation. Stop on a mismatch.</p>
-<p>Before wallet work, set <code>TRUSTED_ORIGIN</code> to the operator-confirmed HTTPS origin without a path or trailing slash. HTTP is permitted only on a development loopback address. Check the issuer anonymously.</p>
+<p>An absolute <code>OPENCLAW_STATE_DIR</code> replaces <code>~/.openclaw</code> for user scope. Reject a relative override. Confirm shared gateway reach first. Project scope does not isolate wallet state.</p>
+<p><strong>Verify and stop</strong></p>
+<p>Pass validated values as separate arguments. Run one <a href="/get-started/#install-skill">Skill setup command</a> from the resolved root. Require success and the expected <code>runtime</code>, <code>scope</code>, <code>skill_path</code> and <code>version</code>. Compare <code>SKILL.md</code>, <code>LICENSE</code> and <code>references/workflow.md</code> byte for byte with the reviewed package. Read <code>metadata.version</code> from the actual Skill. Require it and the executable version each to equal <code>0.1.4</code>. Then run the <a href="/get-started/#check-compatibility">local check</a> and verify host selection above.</p>
+<p>Report host, scope, destination, CLI and Skill versions, changes to each (installed, reused or updated), compatibility, visibility and next action. Record only safe actions and results. Omit environment dumps, protected contents and credentials. If npm succeeded but setup failed, say both and resume at setup after correcting the cause. A disabled or shadowed Skill or missing sandbox PATH blocks readiness. Identify the conflict and ask the operator to enable the intended copy or fix PATH. For stale discovery report <strong>Installed, pending host verification</strong>. Refresh the session and check again without reinstalling. Only report ready when the intended copy is selectable and the matching CLI works there.</p>
+<h3 data-hextra-search-id="installation-questions">Installation questions<span class="hx:absolute hx:-mt-20" id="installation-questions"></span>
+    <a href="#installation-questions" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Ask only for unresolved choices. Combine related questions, show relevant candidates and substitute actual versions and paths. A decline leaves the installation unchanged.</p>
+<table>
+	<thead>
+			<tr>
+					<th>Condition</th>
+					<th>Exact question</th>
+					<th>Behavior if unresolved</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>The target host cannot be inferred</td>
+					<td>“Which agent should use WalletAuth here — Codex, OpenClaw or Claude Code?”</td>
+					<td>Do not install for every detected host.</td>
+			</tr>
+			<tr>
+					<td>Several projects or OpenClaw agents are plausible</td>
+					<td>“Which project or OpenClaw workspace should receive the Skill?”</td>
+					<td>Show the relevant candidates. Do not guess from the shell directory.</td>
+			</tr>
+			<tr>
+					<td>The requested reach is ambiguous</td>
+					<td>“Should the Skill be available only here or across your projects for this agent?”</td>
+					<td>Prefer the active project for “here.” Wait if no safe target exists.</td>
+			</tr>
+			<tr>
+					<td>Matching CLI absent and user-level install not covered</td>
+					<td>“WalletAuth needs a matching CLI. May I install walletauth-cli version V for your user account?”</td>
+					<td>Substitute the verified version. If declined, make no new installation and report the prerequisite.</td>
+			</tr>
+			<tr>
+					<td>Existing trusted versions differ</td>
+					<td>“I found CLI X and Skill Y. May I update them to the reviewed version V? The CLI may also serve other projects.”</td>
+					<td>Show actual versions and affected locations. Keep the existing pair until authorized. Never silently downgrade.</td>
+			</tr>
+			<tr>
+					<td>Local changes or a name collision</td>
+					<td>“I found a customized walletauth Skill at PATH. Should I leave it in place and stop, or check another scope?”</td>
+					<td>Preserve it. Check for shadowing before proposing an alternative. Never silently overwrite or move it.</td>
+			</tr>
+			<tr>
+					<td>Approved source requires a local archive</td>
+					<td>“Which reviewed WalletAuth archive and independently verified SHA-256 should I use?”</td>
+					<td>Wait for trustworthy release evidence. A mismatched digest is a hard stop.</td>
+			</tr>
+	</tbody>
+</table>
+<h3 data-hextra-search-id="prompts-for-your-agent">Prompts for your agent<span class="hx:absolute hx:-mt-20" id="prompts-for-your-agent"></span>
+    <a href="#prompts-for-your-agent" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><table>
+	<thead>
+			<tr>
+					<th>Host</th>
+					<th>Copyable prompt</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Codex</td>
+					<td>Install the WalletAuth Skill in this Codex project from the verified release at <a href="https://walletauth.dev/get-started/" target="_blank" rel="noopener">https://walletauth.dev/get-started/</a>. Install the matching CLI for my user if missing. Confirm that I can select $walletauth here. Preserve customizations and stop before contacting an issuer or using a wallet.</td>
+			</tr>
+			<tr>
+					<td>OpenClaw</td>
+					<td>Install the WalletAuth Skill in this OpenClaw agent’s active workspace from the verified release at <a href="https://walletauth.dev/get-started/" target="_blank" rel="noopener">https://walletauth.dev/get-started/</a>. Install the matching CLI for my user if missing. Verify that this agent can load it and run the CLI in its execution environment. Leave other workspaces unchanged. Stop before issuer or wallet operations.</td>
+			</tr>
+			<tr>
+					<td>Claude Code</td>
+					<td>Install the WalletAuth Skill for this Claude Code project from the verified release at <a href="https://walletauth.dev/get-started/" target="_blank" rel="noopener">https://walletauth.dev/get-started/</a>. Install the matching CLI for my user if missing. Verify that /walletauth is available here. Preserve local changes. Stop before issuer or wallet operations.</td>
+			</tr>
+	</tbody>
+</table>
+<h3 data-hextra-search-id="connect-in-a-separate-task">Connect in a separate task<span class="hx:absolute hx:-mt-20" id="connect-in-a-separate-task"></span>
+    <a href="#connect-in-a-separate-task" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>Before wallet work, set <code>TRUSTED_ORIGIN</code> to the operator-confirmed HTTPS origin without a path or trailing slash. HTTP is permitted only on a development loopback address. Check the issuer anonymously.</p>
 <div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
 
 <div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth doctor --skill-version 0.1.4 --origin <span style="color:#e6db74">&#34;</span>$TRUSTED_ORIGIN<span style="color:#e6db74">&#34;</span></span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
@@ -399,7 +467,7 @@
     </div>
   </dialog>
     <script defer src="/js/main.min.5c357b01a945303dbe708ab57bbba3bc1fe1e0767227bad15b30200bff620b63.js" integrity="sha256-XDV7AalFMD2&#43;cIq1e7ujvB/h4HZyJ7rRWzAgC/9iC2M="></script>
-<script defer src="/js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js" integrity="sha256-Qz6UGopXPruZMfwW/HUmara5P1aawvtPPcZoguBBb0w=" crossorigin="anonymous"></script><script defer src="/en.search.min.66966dfb0fae9f6c2400000cd6f60a0708d18e068e3a21a3020098f55a67cd4f.js" integrity="sha256-ZpZt&#43;w&#43;un2wkAAAM1vYKBwjRjgaOOiGjAgCY9VpnzU8="></script>
+<script defer src="/js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js" integrity="sha256-Qz6UGopXPruZMfwW/HUmara5P1aawvtPPcZoguBBb0w=" crossorigin="anonymous"></script><script defer src="/en.search.min.8feb6b97532735140679d6609234067c16bf88ee4ec458e8f29854eae1687779.js" integrity="sha256-j&#43;trl1MnNRQGedZgkjQGfBa/iO5OxFjo8phU6uFod3k="></script>
     <script defer src="/en.search-dialog.min.fda123910557b5b3a328696105af51f85abc3cfc6784387c49b11b5b857b256f.js" integrity="sha256-/aEjkQVXtbOjKGlhBa9R&#43;Fq8PPxnhDh8SbEbW4V7JW8="></script>
   </body>
 </html>

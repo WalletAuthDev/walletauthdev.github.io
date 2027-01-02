@@ -24,7 +24,7 @@
 
 	<meta itemprop="name" content="WalletAuth CLI reference">
 	<meta itemprop="description" content="WalletAuth standalone commands, options, permissions, outputs and human-delegated repository commands.">
-	<meta itemprop="wordCount" content="2576">
+	<meta itemprop="wordCount" content="2646">
 	<meta name="twitter:card" content="summary">
 	<meta name="twitter:title" content="WalletAuth CLI reference">
 	<meta name="twitter:description" content="WalletAuth standalone commands, options, permissions, outputs and human-delegated repository commands.">
@@ -192,11 +192,25 @@ Autonomous management requires a freshly initialized development or test deploym
 </div>
 <p>Running <code>walletauth</code> alone also prints help. These commands need no options, wallet or issuer. If the binary is missing or the version differs, check <code>command -v walletauth</code> and the npm prefix.</p>
 <h3 data-hextra-search-id="doctor">Doctor<span class="hx:absolute hx:-mt-20" id="doctor"></span>
-    <a href="#doctor" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>walletauth doctor [--skill-version VERSION] [--origin ORIGIN]</code> checks the runtime and packaged files. Pass the Skill version to verify compatibility. Add an origin for anonymous provider discovery. No wallet or grant is required.</p>
+    <a href="#doctor" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p><code>walletauth doctor [--skill-version VERSION] [--origin ORIGIN]</code> checks the runtime and packaged files. Pass the Skill version to verify compatibility. Add an origin for anonymous provider discovery. No wallet or grant is required. Doctor can inherit <code>AGENT_AUTH_ORIGIN</code> and create private directories and a lock. Skip it for a no-write check. For installation, verify the actual Skill metadata and files first, then clear the origin for this process.</p>
 <div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
 
-<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth doctor --skill-version 0.1.4
-</span></span><span style="display:flex;"><span>walletauth doctor --skill-version 0.1.4 --origin <span style="color:#e6db74">&#34;</span>$TRUSTED_ORIGIN<span style="color:#e6db74">&#34;</span></span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>env -u AGENT_AUTH_ORIGIN walletauth doctor --skill-version 0.1.4</span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
+  <button
+    class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
+    title="Copy code"
+    aria-label="Copy code"
+    data-copied-label="Copied!"
+  >
+    <div class="hextra-copy-icon hx:group-[.copied]/copybtn:hidden hx:pointer-events-none hx:h-4 hx:w-4"></div>
+<div class="hextra-success-icon hx:hidden hx:group-[.copied]/copybtn:block hx:pointer-events-none hx:h-4 hx:w-4"></div>
+  </button>
+</div>
+</div>
+<p>Only for a separate issuer check after confirming the origin, run</p>
+<div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
+
+<div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>walletauth doctor --skill-version 0.1.4 --origin <span style="color:#e6db74">&#34;</span>$TRUSTED_ORIGIN<span style="color:#e6db74">&#34;</span></span></span></code></pre></div></div><div class="hextra-code-copy-btn-container  hx:transition hx:group-hover/code:opacity-100 hx:flex hx:gap-1 hx:absolute hx:m-[11px] hx:right-0 hx:top-0">
   <button
     class="hextra-code-copy-btn hx:group/copybtn hx:cursor-pointer hx:transition-all hx:active:opacity-50 hx:bg-primary-700/5 hx:border hx:border-black/5 hx:text-gray-600 hx:hover:text-gray-900 hx:rounded-md hx:p-1.5 hx:dark:bg-primary-300/10 hx:dark:border-white/10 hx:dark:text-gray-400 hx:dark:hover:text-gray-50"
     title="Copy code"
@@ -287,7 +301,7 @@ Autonomous management requires a freshly initialized development or test deploym
   </button>
 </div>
 </div>
-<p>Check <code>runtime</code>, <code>scope</code>, <code>skill_path</code>, <code>skill_changed</code> and <code>cli_changed</code>. Confirm <code>SKILL.md</code>, <code>LICENSE</code> and <code>references/workflow.md</code> exist at the returned path. Reopen the agent session. Setup never initializes a wallet. On exit 2, inspect the selected target, permissions, archive and any existing modified Skill. Preserve unrelated files.</p>
+<p><code>--global</code> is an alias for <code>--scope user</code>. The result field <code>cli_changed</code> covers only this setup invocation. Report any earlier npm installation separately. Check <code>runtime</code>, <code>scope</code>, <code>skill_path</code>, <code>skill_changed</code> and <code>cli_changed</code>. Confirm <code>SKILL.md</code>, <code>LICENSE</code> and <code>references/workflow.md</code> exist at the returned path. Reopen the agent session. Setup never initializes a wallet. On exit 2, inspect the selected target, permissions, archive and any existing modified Skill. Preserve unrelated files.</p>
 <h3 data-hextra-search-id="delegated-help">Repository help<span class="hx:absolute hx:-mt-20" id="delegated-help"></span>
     <a href="#delegated-help" class="subheading-anchor" aria-label="Permalink for this section"></a></h3><p>From a reviewed <a href="https://github.com/WalletAuthDev/walletauth" target="_blank" rel="noopener">WalletAuth checkout</a> on Linux, install locked dependencies once and inspect the local interface.</p>
 <div class="hextra-code-block hx:relative hx:mt-6 hx:first:mt-0 hx:group/code">
@@ -886,7 +900,7 @@ Autonomous management requires a freshly initialized development or test deploym
     </div>
   </dialog>
     <script defer src="/js/main.min.5c357b01a945303dbe708ab57bbba3bc1fe1e0767227bad15b30200bff620b63.js" integrity="sha256-XDV7AalFMD2&#43;cIq1e7ujvB/h4HZyJ7rRWzAgC/9iC2M="></script>
-<script defer src="/js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js" integrity="sha256-Qz6UGopXPruZMfwW/HUmara5P1aawvtPPcZoguBBb0w=" crossorigin="anonymous"></script><script defer src="/en.search.min.66966dfb0fae9f6c2400000cd6f60a0708d18e068e3a21a3020098f55a67cd4f.js" integrity="sha256-ZpZt&#43;w&#43;un2wkAAAM1vYKBwjRjgaOOiGjAgCY9VpnzU8="></script>
+<script defer src="/js/flexsearch.bundle.min.433e941a8a573ebb9931fc16fc75266ab6b93f569ac2fb4f3dc66882e0416f4c.js" integrity="sha256-Qz6UGopXPruZMfwW/HUmara5P1aawvtPPcZoguBBb0w=" crossorigin="anonymous"></script><script defer src="/en.search.min.8feb6b97532735140679d6609234067c16bf88ee4ec458e8f29854eae1687779.js" integrity="sha256-j&#43;trl1MnNRQGedZgkjQGfBa/iO5OxFjo8phU6uFod3k="></script>
     <script defer src="/en.search-dialog.min.fda123910557b5b3a328696105af51f85abc3cfc6784387c49b11b5b857b256f.js" integrity="sha256-/aEjkQVXtbOjKGlhBa9R&#43;Fq8PPxnhDh8SbEbW4V7JW8="></script>
   </body>
 </html>

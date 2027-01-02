@@ -57,10 +57,15 @@ Running `walletauth` alone also prints help. These commands need no options, wal
 
 ### Doctor {#doctor}
 
-`walletauth doctor [--skill-version VERSION] [--origin ORIGIN]` checks the runtime and packaged files. Pass the Skill version to verify compatibility. Add an origin for anonymous provider discovery. No wallet or grant is required.
+`walletauth doctor [--skill-version VERSION] [--origin ORIGIN]` checks the runtime and packaged files. Pass the Skill version to verify compatibility. Add an origin for anonymous provider discovery. No wallet or grant is required. Doctor can inherit `AGENT_AUTH_ORIGIN` and create private directories and a lock. Skip it for a no-write check. For installation, verify the actual Skill metadata and files first, then clear the origin for this process.
 
 ```sh
-walletauth doctor --skill-version 0.1.4
+env -u AGENT_AUTH_ORIGIN walletauth doctor --skill-version 0.1.4
+```
+
+Only for a separate issuer check after confirming the origin, run
+
+```sh
 walletauth doctor --skill-version 0.1.4 --origin "$TRUSTED_ORIGIN"
 ```
 
@@ -98,7 +103,7 @@ walletauth setup --agent codex --scope project \
 ```
 
 
-Check `runtime`, `scope`, `skill_path`, `skill_changed` and `cli_changed`. Confirm `SKILL.md`, `LICENSE` and `references/workflow.md` exist at the returned path. Reopen the agent session. Setup never initializes a wallet. On exit 2, inspect the selected target, permissions, archive and any existing modified Skill. Preserve unrelated files.
+`--global` is an alias for `--scope user`. The result field `cli_changed` covers only this setup invocation. Report any earlier npm installation separately. Check `runtime`, `scope`, `skill_path`, `skill_changed` and `cli_changed`. Confirm `SKILL.md`, `LICENSE` and `references/workflow.md` exist at the returned path. Reopen the agent session. Setup never initializes a wallet. On exit 2, inspect the selected target, permissions, archive and any existing modified Skill. Preserve unrelated files.
 
 ### Repository help {#delegated-help}
 
